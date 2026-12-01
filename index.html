@@ -90,34 +90,36 @@
   .cal-day.today .n { margin-left: 3px; padding: 0 5px; border-radius: 6px; background: var(--c1); color: #fff; }
   .cal-day.sel { border-color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1), 0 4px 12px rgba(0,0,0,.15); background: var(--glass2); background: color-mix(in srgb, var(--c1) 24%, var(--bg2)); }
   .cal-day.sel.out { opacity: 1; }
-  .cal-grid.wk .cal-day { padding: 10px 2px 12px; gap: 3px; }
+  /* 주 보기 머리줄: 날짜와 일진만 작게 */
+  .cal-grid.wk .cal-day { padding: 6px 2px 7px; gap: 2px; }
+  .cal-grid.wk .cal-day .n { align-self: center; padding-left: 0; font-size: 1.05rem; line-height: 1.2; }
+  .cal-grid.wk .cal-day.today .n { margin-left: 0; }
+  .cal-grid.wk .cal-day .wg { font-family: var(--serif); font-size: .82rem; font-weight: 900; white-space: nowrap; }
+  .cal-grid.wk .cal-day .wg i { font-style: normal; color: var(--el); }
   /* 주 보기 시간표 (십이지 시) */
-  .cal { --tc: 50px; --cg: 4px; --rh: 46px; }
+  .cal { --tc: 50px; --cg: 4px; --rh: 54px; }
   .cal-grid.wk { padding-left: calc(var(--tc) + var(--cg)); }
-  .cal-hours { position: relative; display: grid; grid-template-columns: var(--tc) repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--rh); column-gap: var(--cg); margin-top: 12px;
-    border-top: 1px solid var(--line); background-image: linear-gradient(to bottom, transparent calc(var(--rh) - 1px), var(--line) calc(var(--rh) - 1px)); background-size: 100% var(--rh); }
+  .cal-hours { position: relative; display: grid; grid-template-columns: var(--tc) repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--rh); gap: var(--cg); margin-top: 8px; }
   .cal-hours .hl { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 6px; line-height: 1.15; }
-  .cal-hours .hl b { font-family: var(--serif); font-size: 1rem; font-weight: 900; color: var(--el); }
+  .cal-hours .hl b { font-family: var(--serif); font-size: 1.05rem; font-weight: 900; color: var(--el); }
   .cal-hours .hl span { font-size: .62rem; color: var(--sub); font-variant-numeric: tabular-nums; }
   .cal-hours .hl.now span { color: var(--c1); font-weight: 700; }
-  .cal-hours .hc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; margin: 3px 0 4px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; line-height: 1.1; transition: background .15s; }
-  .cal-hours .hc:hover { background: var(--glass2); }
-  .cal-hours .hc .g { font-family: var(--serif); font-size: .98rem; font-weight: 900; white-space: nowrap; }
-  .cal-hours .hc .g i { font-style: normal; color: var(--el); }
-  .cal-hours .hc small { font-size: .58rem; color: var(--sub); font-weight: 600; white-space: nowrap; }
-  /* 오늘 세로 띠 */
-  .cal-hours .hc.td { margin: 0; border-radius: 0; background: var(--glass2); background: color-mix(in srgb, var(--c1) 7%, transparent); }
-  .cal-hours .hc.td.r0 { border-radius: 0 0 0 0; }
-  .cal-hours .hc.td.r11 { border-radius: 0 0 12px 12px; }
-  .cal-hours .hc.sel { background: var(--glass2); background: color-mix(in srgb, var(--c1) 22%, var(--bg2)); box-shadow: inset 0 0 0 1.5px var(--c1); border-radius: 10px; margin: 3px 0 4px; }
-  /* 지금 시각 선 */
-  .cal-hours .nowline { position: absolute; left: calc(var(--tc) + 2px); right: 0; height: 1.5px; background: var(--c1); opacity: .55; pointer-events: none; z-index: 0; }
-  .cal-hours .nowline::before { content: ""; position: absolute; left: -4px; top: -3.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); }
-  .cal-hours .hc .g, .cal-hours .hc small { position: relative; z-index: 1; }
-  .cal-hours .hc.now { background: var(--glass2); background: color-mix(in srgb, var(--c1) 20%, var(--bg2)); border-radius: 10px; margin: 3px 0 4px; }
-  .cal-hours .hc.now .g { text-shadow: 0 0 6px var(--bg2), 0 0 2px var(--bg2); }
-  .cal-grid.wk .cal-day .h { font-size: 1.5rem; }
-  .cal-grid.wk .cal-day .x { font-size: .7rem; }
+  .cal-hours .hc { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); cursor: pointer; line-height: 1.12; transition: transform .15s, border-color .15s; }
+  .cal-hours .hc:hover { transform: translateY(-1px); border-color: var(--sub); }
+  .cal-hours .hc i { font-family: var(--serif); font-size: 1.02rem; font-weight: 900; font-style: normal; color: var(--el); }
+  /* 내 사주 기준: 도움 되는 시 / 조심할 시 */
+  .cal-hours .hc.good { border: 1.5px solid var(--fire); background: color-mix(in srgb, var(--fire) 7%, var(--bg2)); }
+  .cal-hours .hc.bad { border-color: color-mix(in srgb, var(--sub) 45%, transparent); background: color-mix(in srgb, var(--sub) 16%, var(--bg2)); }
+  .cal-hours .hc.now { box-shadow: 0 0 0 2px var(--c1); }
+  .cal-hours .hc.sel { border: 2px solid var(--ink); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  /* 지금 시각 선 (칸 뒤로 지나감) */
+  .cal-hours .nowline { position: absolute; left: calc(var(--tc) + 2px); right: 0; height: 2px; background: var(--c1); opacity: .7; pointer-events: none; z-index: 0; }
+  .cal-hours .nowline::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); }
+  .cal-legend { display: flex; justify-content: center; gap: 16px; margin-top: 10px; font-size: .78rem; color: var(--sub); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cal-legend i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg2); }
+  .cal-legend i.good { border: 1.5px solid var(--fire); background: color-mix(in srgb, var(--fire) 7%, var(--bg2)); }
+  .cal-legend i.bad { border-color: color-mix(in srgb, var(--sub) 45%, transparent); background: color-mix(in srgb, var(--sub) 16%, var(--bg2)); }
   .cal-note { margin: 10px 0 0; font-size: .8rem; color: var(--sub); text-align: center; }
   @media (max-width: 620px) {
     .cal { padding-top: 22px; }
@@ -128,13 +130,13 @@
     .cal-day { border-radius: 10px; }
     .cal-day .n { padding-left: 3px; font-size: .74rem; }
     .cal-day .x { font-size: .58rem; letter-spacing: -0.04em; }
-    .cal-grid.wk .cal-day .h { font-size: 1.3rem; }
-    .cal-grid.wk .cal-day .x { font-size: .62rem; }
-    .cal { --tc: 40px; --cg: 3px; --rh: 44px; }
+    .cal { --tc: 40px; --cg: 3px; --rh: 50px; }
+    .cal-grid.wk .cal-day .n { font-size: .95rem; }
+    .cal-grid.wk .cal-day .wg { font-size: .74rem; }
     .cal-hours .hl { padding-right: 3px; }
     .cal-hours .hl span { font-size: .56rem; letter-spacing: -0.03em; }
-    .cal-hours .hc .g { font-size: .86rem; }
-    .cal-hours .hc small { font-size: .54rem; }
+    .cal-hours .hc { border-radius: 8px; }
+    .cal-hours .hc i { font-size: .95rem; }
   }
   @media (max-width: 900px) {
     .home-top { grid-template-columns: 1fr; gap: 0; }
@@ -175,6 +177,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-hours hide" id="calHours"></div>
+      <div class="cal-legend hide" id="calLegend"><span><i class="good"></i>도움 되는 시</span><span><i></i>보통</span><span><i class="bad"></i>조심할 시</span></div>
       <p class="cal-note" id="calNote"></p>
     </section>
 
@@ -341,7 +344,7 @@
       var hi = selHour !== null ? selHour : (same(sel, today) ? nowHour() : null);
       if (hi !== null) {
         var hg = hourGz(sel, hi);
-        h += '<br>' + (selHour === null ? '지금 ' : '') + S.BR_K[hi] + '시(' + hourRange(hi) + ') <b>' + hz(hg) + '</b> ' + S.gzK(hg) + '시' + (me ? ' · ' + S.TEN[S.tenGod(me.pillars[2].s, hg.s)] : '');
+        h += '<br>' + (selHour === null ? '지금 ' : '') + S.BR_K[hi] + '시(' + hourRange(hi) + ') <b>' + hz(hg) + '</b> ' + S.gzK(hg) + '시' + (me ? ' · ' + S.TEN[S.tenGod(me.pillars[2].s, hg.s)] + ({ good: ' · 도움 되는 시', bad: ' · 조심할 시' }[hourLuck(hg)] || '') : '');
       }
       if (same(sel, today)) h += '<br><a class="tm" href="today.html">오늘의 운세 보기 ›</a>';
       else h += '<br><a class="tm" href="today.html?date=' + sel.y + '-' + sel.m + '-' + sel.d + '">이 날의 운세 보기 ›</a>';
@@ -352,6 +355,11 @@
       var gz = S.dayGanzi(x.y, x.m, x.d), tm = termOn(x), lu = S.solarToLunar(x.y, x.m, x.d), hol = holOn(x), sub = '';
       var cls = 'cal-day' + (out ? ' out' : '') + (same(x, today) ? ' today' : '') + (same(x, sel) ? ' sel' : '');
       var nc = x.w === 0 || hol ? ' sun' : x.w === 6 ? ' sat' : '';
+      // 주 보기 머리줄은 날짜와 일진만 (음력·십신은 위 카드에서)
+      if (view === 'week') {
+        return '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" aria-pressed="' + same(x, sel) + '"' + (same(x, today) ? ' aria-current="date"' : '') + ' aria-label="' + x.m + '월 ' + x.d + '일 ' + S.gzK(gz) + '일' + (hol ? ' ' + holName(hol) : '') + '">' +
+          '<span class="n' + nc + '">' + x.d + '</span><span class="wg"><i class="el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</i><i class="el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</i></span></button>';
+      }
       if (hol) {
         sub = '<span class="x hol">' + holName(hol, true) + '</span>';
         if (tm && view === 'week') sub += '<span class="x tm">' + tm.name + '</span>';
@@ -394,10 +402,11 @@
       curYm = ym;
       $('calTtl').innerHTML = ttl + '<i class="dd">▾</i>';
       $('calHours').classList.toggle('hide', view !== 'week');
+      $('calLegend').classList.toggle('hide', view !== 'week' || !me);
       if (view === 'week') drawHours(start);
       $('calNote').textContent = view === 'week'
-        ? '시주는 子시 23:30~01:30부터 두 시간씩 나누며, 밤 11시 반 이후는 다음 날 子시로 봅니다.' + (me ? ' 칸 아래는 내 일간 기준 십신입니다.' : '')
-        : me ? '주 보기로 바꾸면 날마다 시간별 시주와 십신도 함께 봅니다.' : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 주 보기에서는 시간별 시주도 볼 수 있습니다.';
+        ? '시주는 子시 23:30~01:30부터 두 시간씩 나누며, 밤 11시 반 이후는 다음 날 子시로 봅니다.' + (me ? ' 칸 색은 내 사주에 도움 되는 오행 기준입니다.' : ' 사주를 저장해 두면 나에게 좋은 시를 색으로 표시합니다.')
+        : me ? '주 보기로 바꾸면 시간별 시주와 나에게 좋은 시를 함께 봅니다.' : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 주 보기에서는 시간별 시주도 볼 수 있습니다.';
     }
 
     // 십이지 시: 子시 23:30~01:30 부터 두 시간씩 (한국 표준시 기준)
@@ -406,6 +415,12 @@
     function hourRange(i) { return hourAt(i) + '~' + hourAt((i + 1) % 12); }
     function nowHour() { var n = S.todaySeoul(); return Math.floor((n.h * 60 + n.mi + 30) / 120) % 12; }
     function hourGz(x, i) { var dg = S.dayGanzi(x.y, x.m, x.d); return { s: S.mod((dg.s % 5) * 2 + i, 10), b: i }; }
+    // 내 사주에 도움 되는 오행(천간·지지)이 많으면 good, 없으면 bad
+    function hourLuck(g) {
+      if (!me) return '';
+      var hp = me.helpEls, s = (hp.indexOf(S.stemEl(g.s)) >= 0 ? 1 : -1) + (hp.indexOf(S.BR_EL[g.b]) >= 0 ? 1 : -1);
+      return s > 0 ? 'good' : s < 0 ? 'bad' : '';
+    }
     function drawHours(start) {
       var h = '', nh = nowHour(), inWeek = false;
       for (var k = 0; k < 7; k++) if (same(mk(start.y, start.m, start.d + k), today)) inWeek = true;
@@ -414,17 +429,16 @@
         for (var j = 0; j < 7; j++) {
           var x = mk(start.y, start.m, start.d + j);
           if (!inRange(x)) { h += '<div></div>'; continue; }
-          var g = hourGz(x, i), isT = same(x, today);
-          var cls = 'hc' + (isT ? ' td r' + i : '') + (isT && i === nh ? ' now' : '') + (same(x, sel) && i === selHour ? ' sel' : '');
-          h += '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" data-h="' + i + '" aria-label="' + x.m + '월 ' + x.d + '일 ' + S.BR_K[i] + '시 ' + S.gzK(g) + '시">' +
-            '<span class="g"><i class="el-' + S.stemEl(g.s) + '">' + S.STEM_H[g.s] + '</i><i class="el-' + S.BR_EL[g.b] + '">' + S.BR_H[g.b] + '</i></span>' +
-            (me ? '<small>' + S.TEN[S.tenGod(me.pillars[2].s, g.s)] + '</small>' : '') + '</button>';
+          var g = hourGz(x, i), isT = same(x, today), lk = hourLuck(g);
+          var cls = 'hc' + (lk ? ' ' + lk : '') + (isT && i === nh ? ' now' : '') + (same(x, sel) && i === selHour ? ' sel' : '');
+          h += '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" data-h="' + i + '" aria-label="' + x.m + '월 ' + x.d + '일 ' + S.BR_K[i] + '시 ' + S.gzK(g) + '시' + (lk === 'good' ? ' 도움 되는 시' : lk === 'bad' ? ' 조심할 시' : '') + '">' +
+            '<i class="el-' + S.stemEl(g.s) + '">' + S.STEM_H[g.s] + '</i><i class="el-' + S.BR_EL[g.b] + '">' + S.BR_H[g.b] + '</i></button>';
         }
       }
-      // 이번 주면 지금 시각 위치에 선
+      // 이번 주면 지금 시각 위치에 선 (줄 간격 포함)
       if (inWeek) {
         var n = S.todaySeoul(), f = ((n.h * 60 + n.mi + 30) % 120) / 120;
-        h += '<div class="nowline" style="top:calc(var(--rh) * ' + (nh + f).toFixed(3) + ' - 1px)"></div>';
+        h += '<div class="nowline" style="top:calc((var(--rh) + var(--cg)) * ' + nh + ' + var(--rh) * ' + f.toFixed(3) + ' - 1px)"></div>';
       }
       $('calHours').innerHTML = h;
     }
