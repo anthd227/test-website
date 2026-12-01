@@ -42,6 +42,8 @@
     .ij .mini-gz { font-size: 1.45rem; }
     #filter { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
   }
+  /* 380px 이하는 바깥 여백이 12px */
+  @media (max-width: 380px) { #filter { margin: 0 -12px; padding: 0 12px 4px; } }
 </style>
 </head>
 <body>
@@ -122,7 +124,12 @@
       '<dt>지장간</dt><dd>' + S.HIDDEN[g.b].map(function (x) { return '<span class="gz-inline el-' + S.stemEl(x) + '">' + S.STEM_H[x] + '</span> ' + S.TEN[S.tenGod(g.s, x)]; }).join(' · ') + '</dd>' +
       '<dt>공망</dt><dd>' + S.BR_H[gm[0]] + S.BR_H[gm[1]] + ' (' + S.BR_K[gm[0]] + '·' + S.BR_K[gm[1]] + ')</dd>' +
       '<dt>강점</dt><dd>' + si.good + '</dd><dt>유의할 점</dt><dd>' + si.care + '</dd></dl>' +
-      '<div class="nav2"><a class="btn sm" href="#' + S.mod(sel - 1, 60) + '">← ' + S.gzK(prev) + '</a><a class="btn sm" href="#' + S.mod(sel + 1, 60) + '">' + S.gzK(next) + ' →</a></div></div></div>';
+      '<div class="nav2"><a class="btn sm" href="#' + S.mod(sel - 1, 60) + '">← ' + S.gzK(prev) + '</a><button class="btn sm" type="button" id="toList">목록으로</button><a class="btn sm" href="#' + S.mod(sel + 1, 60) + '">' + S.gzK(next) + ' →</a></div></div></div>';
+    // 목록으로: 선택한 일주 카드 위치로 내려간다
+    $('toList').addEventListener('click', function () {
+      var on = document.querySelector('.ij.on');
+      (on || $('q')).scrollIntoView({ block: 'center' });
+    });
     if (scroll) document.getElementById('detailCard').scrollIntoView({ block: 'start' });
   }
 

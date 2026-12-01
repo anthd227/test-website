@@ -32,9 +32,25 @@
   .rel-list > div:last-child { border-bottom: 0; }
   .rel-list b { font-family: var(--serif); }
   .rel-list small { display: block; color: var(--sub); }
-  .help { display: grid; gap: 12px; }
+  .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
   .help .it { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--el); border: 1px solid color-mix(in srgb, var(--el) 40%, transparent); background: color-mix(in srgb, var(--el) 8%, transparent); }
-  .help .it h3 { color: var(--el); margin-bottom: 4px; }
+  .help .it h3 { color: var(--el); margin-bottom: 6px; font-size: 1.02rem; }
+  .help .it p { margin: 0; font-size: .88rem; color: var(--sub); }
+  .help .it .meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 6px; font-size: .8rem; }
+  .help .it .meta b { color: var(--ink); font-weight: 600; }
+  /* 자리별 십신 접는 목록 */
+  .ten-list { padding: 8px 18px; }
+  .ten-list .ten-hint { margin: 6px 0 2px; }
+  .ten-list details { border-bottom: 1px solid var(--line); }
+  .ten-list details:last-child { border-bottom: 0; }
+  .ten-list summary { display: grid; grid-template-columns: 34px 28px 46px minmax(0, 1fr) 14px; align-items: center; gap: 8px; padding: 11px 0; cursor: pointer; list-style: none; }
+  .ten-list summary::-webkit-details-marker { display: none; }
+  .ten-list .pos { font-size: .8rem; color: var(--sub); font-weight: 600; }
+  .ten-list .h { font-family: var(--serif); font-size: 1.3rem; font-weight: 900; line-height: 1; }
+  .ten-list .key { font-size: .82rem; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ten-list .chev { font-style: normal; font-size: .75rem; color: var(--sub); transition: transform .2s; }
+  .ten-list details[open] .chev { transform: rotate(180deg); }
+  .ten-list details p { margin: 0 0 12px; font-size: .9rem; }
   @media (max-width: 620px) {
     .me-card { grid-template-columns: 84px 1fr; gap: 14px; }
   }
@@ -102,7 +118,7 @@
         <div class="card"><div class="bars" id="rTenBars"></div></div>
         <div class="card" id="rTenText"></div>
       </div>
-      <div class="tbl-wrap" style="margin-top:14px"><table class="tbl" id="rTenTable"></table></div>
+      <div class="card ten-list" id="rTenTable" style="margin-top:14px"></div>
     </section>
 
     <section class="sec" id="s-rel">
@@ -236,7 +252,8 @@
     r.lackEls.forEach(function (i) { if (help.indexOf(i) < 0 && !r.strength.strong && S.mod(i - dayEl, 5) !== 3) help.push(i); });
     $('rHelp').innerHTML = help.slice(0, 3).map(function (i) {
       var e = D.EL_INFO[i], tg = D.TENGROUP_INFO[S.mod(i - dayEl, 5)];
-      return '<div class="it el-' + i + '"><h3>' + e.hanja + ' ' + e.name + ' · 나에게는 ' + tg.name + '</h3><dl class="kv"><dt>색</dt><dd>' + e.color + '</dd><dt>방위</dt><dd>' + e.dir + '</dd><dt>숫자</dt><dd>' + e.num + '</dd><dt>실천</dt><dd>' + e.boost + '</dd></dl></div>';
+      return '<div class="it el-' + i + '"><h3>' + e.hanja + ' ' + e.name + ' · 나에게는 ' + tg.name + '</h3>' +
+        '<p class="meta"><span>색 <b>' + e.color + '</b></span><span>방위 <b>' + e.dir + '</b></span><span>숫자 <b>' + e.num + '</b></span></p><p>' + e.boost + '</p></div>';
     }).join('');
 
     // 일간
@@ -257,11 +274,16 @@
     r.tenGroups.forEach(function (c, i) { if (c === tmax && c > 0) tt += '<h3>' + U.josa(D.TENGROUP_INFO[i].name, '이', '가') + ' 두드러집니다</h3><p style="margin-bottom:14px">' + D.TENGROUP_INFO[i].desc + '</p>'; });
     r.tenGroups.forEach(function (c, i) { if (c === 0) tt += '<p class="small"><b style="color:var(--ink)">' + D.TENGROUP_INFO[i].name + ' 없음</b> · ' + D.TENGROUP_INFO[i].none + '</p>'; });
     $('rTenText').innerHTML = tt;
-    var rows = '<tr><th>자리</th><th>글자</th><th>십신</th><th>뜻</th></tr>';
+    // 자리별 십신: 한 줄씩, 누르면 뜻이 펼쳐짐
+    var rows = '<p class="small muted ten-hint">자리를 누르면 뜻을 펼쳐 봅니다.</p>';
+    function tenRow(pos, glyph, ten) {
+      var a = D.TEN_INFO[ten];
+      return '<details><summary><span class="pos">' + pos + '</span><span class="h">' + glyph + '</span><b>' + S.TEN[ten] + '</b><span class="key">' + a.key + '</span><i class="chev">▾</i></summary><p>' + a.desc + '</p></details>';
+    }
     [0, 1, 2, 3].forEach(function (i) {
       var c = r.cells[i]; if (!c) return;
-      if (i !== 2) { var a = D.TEN_INFO[c.stemTen]; rows += '<tr><td style="white-space:nowrap">' + S.PILLAR_NAME[i].charAt(0) + '간</td><td class="h">' + stemHtml(c.s) + '</td><td><b>' + S.TEN[c.stemTen] + '</b><br><span class="muted small">' + a.key + '</span></td><td>' + a.desc + '</td></tr>'; }
-      var b = D.TEN_INFO[c.branchTen]; rows += '<tr><td style="white-space:nowrap">' + S.PILLAR_NAME[i].charAt(0) + '지</td><td class="h">' + brHtml(c.b) + '</td><td><b>' + S.TEN[c.branchTen] + '</b><br><span class="muted small">' + b.key + '</span></td><td>' + b.desc + '</td></tr>';
+      if (i !== 2) rows += tenRow(S.PILLAR_NAME[i].charAt(0) + '간', stemHtml(c.s), c.stemTen);
+      rows += tenRow(S.PILLAR_NAME[i].charAt(0) + '지', brHtml(c.b), c.branchTen);
     });
     $('rTenTable').innerHTML = rows;
     U.labelTables();
