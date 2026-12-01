@@ -95,7 +95,23 @@
   var S = Saju, D = SajuData, U = SajuSite;
   function $(id) { return document.getElementById(id); }
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-  var base = S.todaySeoul(), profile = null, chart = null, picked = 0;
+  var base = S.todaySeoul(), profile = null, chart = null, picked = 0, isToday = true;
+  // 달력에서 고른 날짜 (?date=2026-12-17)
+  var qd = /[?&]date=(\d{4})-(\d{1,2})-(\d{1,2})/.exec(location.search);
+  if (qd) {
+    var qx = new Date(Date.UTC(+qd[1], +qd[2] - 1, +qd[3]));
+    if (qx.getUTCFullYear() === +qd[1] && qx.getUTCMonth() + 1 === +qd[2] && qx.getUTCDate() === +qd[3] && +qd[1] >= 1900 && +qd[1] <= 2100) {
+      isToday = qx.getUTCFullYear() === base.y && qx.getUTCMonth() + 1 === base.m && qx.getUTCDate() === base.d;
+      base = { y: +qd[1], m: +qd[2], d: +qd[3] };
+    }
+  }
+  if (!isToday) {
+    document.querySelector('.page-head .eyebrow').textContent = '日辰 · 날짜별 운세';
+    document.querySelector('.page-head h1').textContent = base.y + '년 ' + base.m + '월 ' + base.d + '일의 운세';
+    document.querySelector('.page-head .lead').textContent = '이 날의 간지(일진)가 내 일간에게 어떤 십신으로 들어오는지를 기준으로 하루의 흐름을 읽습니다. 고른 날부터 한 주를 함께 봅니다.';
+    document.querySelector('#score small').textContent = '이 날의 점수';
+    document.title = base.m + '월 ' + base.d + '일의 운세 · 명리서재';
+  }
 
   function dateAt(offset) {
     var d = new Date(Date.UTC(base.y, base.m - 1, base.d + offset));
@@ -118,7 +134,7 @@
     var dt = dateAt(offset), gz = S.dayGanzi(dt.y, dt.m, dt.d), lunar = S.solarToLunar(dt.y, dt.m, dt.d);
     $('dayGz').innerHTML = U.gzTile('s', gz.s) + U.gzTile('b', gz.b, S.ANIMAL[gz.b]);
     $('dayDate').textContent = dt.y + '년 ' + dt.m + '월 ' + dt.d + '일 ' + WEEK[dt.w] + '요일' + (lunar ? ' · 음력 ' + (lunar.leap ? '윤' : '') + lunar.m + '월 ' + lunar.d + '일' : '');
-    $('dayTitle').textContent = (offset === 0 ? '오늘은 ' : '') + S.gzK(gz) + '(' + S.gzH(gz) + ')일';
+    $('dayTitle').textContent = (offset === 0 && isToday ? '오늘은 ' : '') + S.gzK(gz) + '(' + S.gzH(gz) + ')일';
     var se = S.stemEl(gz.s), be = S.BR_EL[gz.b];
     $('dayDesc').textContent = '천간은 ' + S.STEM_K[gz.s] + S.EL[se] + '(' + D.STEM_INFO[gz.s].symbol + '), 지지는 ' + S.ANIMAL[gz.b] + '의 ' + S.BR_K[gz.b] + S.EL[be] + '입니다. ' + D.EL_INFO[se].key + '의 기운이 하루를 이끕니다.';
   }
@@ -127,7 +143,7 @@
     var h = '';
     for (var i = 0; i < 7; i++) {
       var x = fortune(i);
-      h += '<button type="button" data-i="' + i + '" class="' + (i === picked ? 'on' : '') + '"><b>' + (i === 0 ? '오늘' : x.dt.d + '일') + '</b><span>' + WEEK[x.dt.w] + '</span>' + U.miniGz(x.gz) + '<span>' + S.TEN[x.ten] + '</span><span class="sc">' + x.score + '</span><span class="pip"><i style="width:' + x.score + '%"></i></span></button>';
+      h += '<button type="button" data-i="' + i + '" class="' + (i === picked ? 'on' : '') + '"><b>' + (i === 0 && isToday ? '오늘' : x.dt.d + '일') + '</b><span>' + WEEK[x.dt.w] + '</span>' + U.miniGz(x.gz) + '<span>' + S.TEN[x.ten] + '</span><span class="sc">' + x.score + '</span><span class="pip"><i style="width:' + x.score + '%"></i></span></button>';
     }
     $('week').innerHTML = h;
   }
