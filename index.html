@@ -91,6 +91,31 @@
   .cal-day.sel { border-color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1), 0 4px 12px rgba(0,0,0,.15); background: var(--glass2); background: color-mix(in srgb, var(--c1) 24%, var(--bg2)); }
   .cal-day.sel.out { opacity: 1; }
   .cal-grid.wk .cal-day { padding: 10px 2px 12px; gap: 3px; }
+  /* 주 보기 시간표 (십이지 시) */
+  .cal { --tc: 50px; --cg: 4px; --rh: 46px; }
+  .cal-grid.wk { padding-left: calc(var(--tc) + var(--cg)); }
+  .cal-hours { position: relative; display: grid; grid-template-columns: var(--tc) repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--rh); column-gap: var(--cg); margin-top: 12px;
+    border-top: 1px solid var(--line); background-image: linear-gradient(to bottom, transparent calc(var(--rh) - 1px), var(--line) calc(var(--rh) - 1px)); background-size: 100% var(--rh); }
+  .cal-hours .hl { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 6px; line-height: 1.15; }
+  .cal-hours .hl b { font-family: var(--serif); font-size: 1rem; font-weight: 900; color: var(--el); }
+  .cal-hours .hl span { font-size: .62rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .cal-hours .hl.now span { color: var(--c1); font-weight: 700; }
+  .cal-hours .hc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; margin: 3px 0 4px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; line-height: 1.1; transition: background .15s; }
+  .cal-hours .hc:hover { background: var(--glass2); }
+  .cal-hours .hc .g { font-family: var(--serif); font-size: .98rem; font-weight: 900; white-space: nowrap; }
+  .cal-hours .hc .g i { font-style: normal; color: var(--el); }
+  .cal-hours .hc small { font-size: .58rem; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  /* 오늘 세로 띠 */
+  .cal-hours .hc.td { margin: 0; border-radius: 0; background: var(--glass2); background: color-mix(in srgb, var(--c1) 7%, transparent); }
+  .cal-hours .hc.td.r0 { border-radius: 0 0 0 0; }
+  .cal-hours .hc.td.r11 { border-radius: 0 0 12px 12px; }
+  .cal-hours .hc.sel { background: var(--glass2); background: color-mix(in srgb, var(--c1) 22%, var(--bg2)); box-shadow: inset 0 0 0 1.5px var(--c1); border-radius: 10px; margin: 3px 0 4px; }
+  /* 지금 시각 선 */
+  .cal-hours .nowline { position: absolute; left: calc(var(--tc) + 2px); right: 0; height: 1.5px; background: var(--c1); opacity: .55; pointer-events: none; z-index: 0; }
+  .cal-hours .nowline::before { content: ""; position: absolute; left: -4px; top: -3.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); }
+  .cal-hours .hc .g, .cal-hours .hc small { position: relative; z-index: 1; }
+  .cal-hours .hc.now { background: var(--glass2); background: color-mix(in srgb, var(--c1) 20%, var(--bg2)); border-radius: 10px; margin: 3px 0 4px; }
+  .cal-hours .hc.now .g { text-shadow: 0 0 6px var(--bg2), 0 0 2px var(--bg2); }
   .cal-grid.wk .cal-day .h { font-size: 1.5rem; }
   .cal-grid.wk .cal-day .x { font-size: .7rem; }
   .cal-note { margin: 10px 0 0; font-size: .8rem; color: var(--sub); text-align: center; }
@@ -105,6 +130,11 @@
     .cal-day .x { font-size: .58rem; letter-spacing: -0.04em; }
     .cal-grid.wk .cal-day .h { font-size: 1.3rem; }
     .cal-grid.wk .cal-day .x { font-size: .62rem; }
+    .cal { --tc: 40px; --cg: 3px; --rh: 44px; }
+    .cal-hours .hl { padding-right: 3px; }
+    .cal-hours .hl span { font-size: .56rem; letter-spacing: -0.03em; }
+    .cal-hours .hc .g { font-size: .86rem; }
+    .cal-hours .hc small { font-size: .54rem; }
   }
   @media (max-width: 900px) {
     .home-top { grid-template-columns: 1fr; gap: 0; }
@@ -144,6 +174,7 @@
         <div class="cal-pick hide" id="calPick" role="dialog" aria-label="연월 선택"></div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-hours hide" id="calHours"></div>
       <p class="cal-note" id="calNote"></p>
     </section>
 
@@ -296,7 +327,7 @@
     function pillarsOf(x) { return S.calc({ y: x.y, m: x.m, d: x.d, h: 12, mi: 0, calendar: 'solar', correction: 'none' }).pillars; }
     function hz(gz) { return '<span class="gz-inline el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="gz-inline el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>'; }
     function lunarTxt(lu) { return '음' + (lu.leap ? '윤' : '') + lu.m + '.' + lu.d; }
-    var curYm = today, pickY = today.y, pickMode = 'm';
+    var curYm = today, pickY = today.y, pickMode = 'm', selHour = null;
 
     function drawSum() {
       var gz = S.dayGanzi(sel.y, sel.m, sel.d), lu = S.solarToLunar(sel.y, sel.m, sel.d), pp = pillarsOf(sel), tm = termOn(sel), hol = holOn(sel);
@@ -306,6 +337,12 @@
       if (hol) h += '<br><span class="tm">' + holName(hol) + '</span>';
       if (tm) h += '<br><span class="tm">' + tm.name + ' 절입 ' + U.fmtKst(tm.utc).replace(/^.*일 /, '') + '</span>';
       if (me) h += '<br>내 일간(' + S.STEM_H[me.pillars[2].s] + ')에게 ' + S.TEN[S.tenGod(me.pillars[2].s, gz.s)] + '의 날';
+      // 고른 시(없으면 오늘은 지금 시)의 시주
+      var hi = selHour !== null ? selHour : (same(sel, today) ? nowHour() : null);
+      if (hi !== null) {
+        var hg = hourGz(sel, hi);
+        h += '<br>' + (selHour === null ? '지금 ' : '') + S.BR_K[hi] + '시(' + hourRange(hi) + ') <b>' + hz(hg) + '</b> ' + S.gzK(hg) + '시' + (me ? ' · ' + S.TEN[S.tenGod(me.pillars[2].s, hg.s)] : '');
+      }
       if (same(sel, today)) h += '<br><a class="tm" href="today.html">오늘의 운세 보기 ›</a>';
       else h += '<br><a class="tm" href="today.html?date=' + sel.y + '-' + sel.m + '-' + sel.d + '">이 날의 운세 보기 ›</a>';
       $('calSum').innerHTML = h + '</div>';
@@ -356,25 +393,62 @@
       }
       curYm = ym;
       $('calTtl').innerHTML = ttl + '<i class="dd">▾</i>';
-      $('calNote').textContent = me ? (view === 'week' ? '날짜 아래는 음력과 내 일간 기준 십신입니다.' : '주 보기로 바꾸면 날마다 내 일간 기준 십신도 함께 봅니다.') : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 사주를 저장해 두면 날마다 십신도 표시됩니다.';
+      $('calHours').classList.toggle('hide', view !== 'week');
+      if (view === 'week') drawHours(start);
+      $('calNote').textContent = view === 'week'
+        ? '시주는 子시 23:30~01:30부터 두 시간씩 나누며, 밤 11시 반 이후는 다음 날 子시로 봅니다.' + (me ? ' 칸 아래는 내 일간 기준 십신입니다.' : '')
+        : me ? '주 보기로 바꾸면 날마다 시간별 시주와 십신도 함께 봅니다.' : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 주 보기에서는 시간별 시주도 볼 수 있습니다.';
     }
+
+    // 십이지 시: 子시 23:30~01:30 부터 두 시간씩 (한국 표준시 기준)
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function hourAt(i) { var m = (i * 120 - 30 + 1440) % 1440; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+    function hourRange(i) { return hourAt(i) + '~' + hourAt((i + 1) % 12); }
+    function nowHour() { var n = S.todaySeoul(); return Math.floor((n.h * 60 + n.mi + 30) / 120) % 12; }
+    function hourGz(x, i) { var dg = S.dayGanzi(x.y, x.m, x.d); return { s: S.mod((dg.s % 5) * 2 + i, 10), b: i }; }
+    function drawHours(start) {
+      var h = '', nh = nowHour(), inWeek = false;
+      for (var k = 0; k < 7; k++) if (same(mk(start.y, start.m, start.d + k), today)) inWeek = true;
+      for (var i = 0; i < 12; i++) {
+        h += '<div class="hl el-' + S.BR_EL[i] + (inWeek && i === nh ? ' now' : '') + '"><b>' + S.BR_H[i] + '</b><span>' + hourAt(i) + '</span></div>';
+        for (var j = 0; j < 7; j++) {
+          var x = mk(start.y, start.m, start.d + j);
+          if (!inRange(x)) { h += '<div></div>'; continue; }
+          var g = hourGz(x, i), isT = same(x, today);
+          var cls = 'hc' + (isT ? ' td r' + i : '') + (isT && i === nh ? ' now' : '') + (same(x, sel) && i === selHour ? ' sel' : '');
+          h += '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" data-h="' + i + '" aria-label="' + x.m + '월 ' + x.d + '일 ' + S.BR_K[i] + '시 ' + S.gzK(g) + '시">' +
+            '<span class="g"><i class="el-' + S.stemEl(g.s) + '">' + S.STEM_H[g.s] + '</i><i class="el-' + S.BR_EL[g.b] + '">' + S.BR_H[g.b] + '</i></span>' +
+            (me ? '<small>' + S.TEN[S.tenGod(me.pillars[2].s, g.s)] + '</small>' : '') + '</button>';
+        }
+      }
+      // 이번 주면 지금 시각 위치에 선
+      if (inWeek) {
+        var n = S.todaySeoul(), f = ((n.h * 60 + n.mi + 30) % 120) / 120;
+        h += '<div class="nowline" style="top:calc(var(--rh) * ' + (nh + f).toFixed(3) + ' - 1px)"></div>';
+      }
+      $('calHours').innerHTML = h;
+    }
+    $('calHours').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.hc'); if (!b) return;
+      var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); selHour = +b.getAttribute('data-h'); draw();
+    });
     function draw() { drawSum(); drawGrid(); }
 
     function move(dir) {
       var x = view === 'week' ? mk(sel.y, sel.m, sel.d + 7 * dir) : mk(sel.y, sel.m + dir, 1);
       if (view === 'month') x = mk(x.y, x.m, Math.min(sel.d, mk(x.y, x.m + 1, 0).d));
-      if (inRange(x)) { sel = x; draw(); }
+      if (inRange(x)) { sel = x; selHour = null; draw(); }
       openPick(false);
     }
     $('calPrev').addEventListener('click', function () { move(-1); });
     $('calNext').addEventListener('click', function () { move(1); });
-    $('calToday').addEventListener('click', function () { sel = today; draw(); });
+    $('calToday').addEventListener('click', function () { sel = today; selHour = null; draw(); });
     document.querySelectorAll('input[name="calView"]').forEach(function (r) {
       r.addEventListener('change', function () { view = r.value; try { localStorage.setItem('cal.view', view); } catch (e) {} drawGrid(); });
     });
     $('calGrid').addEventListener('click', function (ev) {
       var b = ev.target.closest('.cal-day'); if (!b) return;
-      var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); draw();
+      var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); selHour = null; draw();
     });
     // 연월 선택 팝업
     function gzSpan(gz) { return '<span><span class="el-' + S.stemEl(gz.s) + ' el-text">' + S.STEM_H[gz.s] + '</span><span class="el-' + S.BR_EL[gz.b] + ' el-text">' + S.BR_H[gz.b] + '</span></span>'; }
