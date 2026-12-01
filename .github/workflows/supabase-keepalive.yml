@@ -1,0 +1,26 @@
+# 무료 Supabase 는 일주일가량 요청이 없으면 자동으로 일시 정지되므로
+# 사흘마다 게시판 목록을 한 번 조회해 깨워 둔다.
+name: supabase-keepalive
+
+on:
+  schedule:
+    - cron: '0 0 */3 * *'   # 사흘마다 09:00 (한국 시간)
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: board.html
+          sparse-checkout-cone-mode: false
+
+      - name: 게시판 목록 조회
+        run: |
+          URL=$(grep -o "SUPABASE_URL *= *'[^']*'" board.html | sed "s/.*'\(.*\)'/\1/")
+          KEY=$(grep -o "SUPABASE_KEY *= *'[^']*'" board.html | sed "s/.*'\(.*\)'/\1/")
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -H "apikey: $KEY" "$URL/rest/v1/posts?select=id&limit=1")
+          echo "응답 코드: $CODE"
+          # 200 이 아니면 실패로 남겨 메일 알림을 받는다
+          test "$CODE" = "200"
