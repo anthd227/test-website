@@ -74,7 +74,7 @@
 
     var foot = el('footer', 'site-foot');
     foot.innerHTML = '<div class="wrap"><div class="foot-grid"><div><div class="logo"><span class="seal">命</span>' + SITE + '</div></div>' +
-      '<div class="foot-links">' + MENU.map(function (m) { return '<a href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</div></div>' +
+      '<div class="foot-links"><a href="./">홈</a>' + MENU.map(function (m) { return '<a href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</div></div>' +
       '<p class="foot-note">이곳의 풀이는 전통 명리 이론을 바탕으로 한 참고 자료입니다. 중요한 결정은 스스로의 판단과 전문가의 조언을 따르시기 바랍니다. 입력한 생년월일은 서버로 보내지 않고 이 기기 안에서만 계산·저장합니다.</p>' +
       '<p class="foot-note">' + SITE + ' · 2026</p></div>';
     document.body.appendChild(foot);

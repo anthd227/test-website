@@ -21,13 +21,12 @@
 <script src="assets/saju-data.js"></script>
 <script src="assets/site.js"></script>
 <style>
-  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: center; padding: 64px 0 20px; }
-  .hero h1 { font-size: clamp(2.2rem, 6.4vw, 3.9rem); line-height: 1.14; margin: 14px 0 18px; }
-  .hero h1 em { font-style: normal; color: var(--c1); }
-  .hero .lead { font-size: 1.05rem; margin-bottom: 26px; }
-  .hero .points { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+  .home-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+  .home-side { position: sticky; top: 92px; padding-top: 34px; }
   .quick h2 { font-size: 1.25rem; margin-bottom: 4px; }
   .quick > p { margin: 0 0 18px; }
+  .quick .more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 14px; font-size: .84rem; font-weight: 600; color: var(--sub); }
+  .quick .more a:hover { color: var(--c1); }
   .mine { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: 14px; background: var(--glass2); border: 1px solid var(--line); }
   .today { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
   .today .three { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px; text-align: center; }
@@ -108,10 +107,19 @@
     .cal-grid.wk .cal-day .x { font-size: .62rem; }
   }
   @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 26px; }
+    .home-top { grid-template-columns: 1fr; gap: 0; }
+    .home-side { position: static; padding-top: 36px; }
     .today { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (max-width: 420px) { .today .three { grid-template-columns: repeat(3, 1fr); } .hero .btns .btn { flex: 1; } }
+  @media (max-width: 620px) {
+    .menu-grid { gap: 10px; }
+    .menu-card { padding: 16px 14px; }
+    .menu-card .ic { width: 40px; height: 40px; margin-bottom: 10px; font-size: 1.2rem; border-radius: 12px; }
+    .menu-card h3 { font-size: 1rem; margin: 0; }
+    .menu-card p { display: none; }
+  }
+  @media (max-width: 420px) { .today .three { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 <body>
@@ -119,6 +127,7 @@
 
 <main>
   <div class="wrap">
+    <div class="home-top">
     <section class="cal" id="cal" aria-label="만세력 달력">
       <div class="cal-top">
         <div class="seg" role="radiogroup" aria-label="달력 보기">
@@ -138,30 +147,20 @@
       <p class="cal-note" id="calNote"></p>
     </section>
 
-    <div class="hero">
-      <div>
-        <div class="eyebrow">四柱八字 · 만세력</div>
-        <h1>태어난 순간의<br><em>여덟 글자</em>를 읽습니다</h1>
-        <p class="lead">생년월일과 시각으로 사주 명식을 세우고, 오행의 균형과 십신, 대운의 흐름까지 차근차근 풀어 드립니다. 절입 시각과 지역 시차도 계산에 반영합니다.</p>
-        <div class="btns">
-          <a class="btn ink" href="saju.html">자세히 입력하기</a>
-          <a class="btn" href="guide.html">사주가 처음이라면</a>
-        </div>
-        <div class="points">
-          <span class="chip">절기 시각 계산</span><span class="chip">음력·윤달 지원</span><span class="chip">서머타임 자동 반영</span><span class="chip">회원가입 없음</span>
-        </div>
-      </div>
+    <aside class="home-side">
       <div class="card solid quick">
         <h2>빠른 사주 보기</h2>
         <p class="muted small">입력한 정보는 서버로 보내지 않습니다.</p>
         <div id="mine"></div>
         <div id="quickForm"></div>
+        <div class="more"><a href="saju.html">출생 지역·시간 보정까지 입력 ›</a><a href="guide.html">사주가 처음이라면 ›</a></div>
       </div>
+    </aside>
     </div>
 
     <section class="block">
       <div class="sec-head"><div class="eyebrow">Menu</div><h2>무엇을 보시겠어요</h2></div>
-      <div class="grid g3">
+      <div class="grid g3 menu-grid">
         <a class="card menu-card" href="saju.html"><div class="ic">命</div><h3>사주풀이</h3><p>명식표, 오행 분포, 십신, 신살, 대운과 세운까지 한 화면에서 봅니다.</p></a>
         <a class="card menu-card" href="today.html"><div class="ic">日</div><h3>오늘의 운세</h3><p>오늘의 일진이 내 일간에 어떤 기운으로 들어오는지, 한 주의 흐름과 함께 봅니다.</p></a>
         <a class="card menu-card" href="match.html"><div class="ic">合</div><h3>궁합</h3><p>두 사람의 일간과 일지, 오행의 보완 관계를 견주어 봅니다.</p></a>

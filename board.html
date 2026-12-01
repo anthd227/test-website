@@ -113,11 +113,15 @@
     if (opt.count) h.Prefer = 'count=exact';
     return fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + path, {
       method: opt.body ? 'POST' : 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).catch(function () {
+      throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.');
     }).then(function (r) {
       return r.text().then(function (t) {
         var data = null;
         try { data = t ? JSON.parse(t) : null; } catch (e) {}
-        if (!r.ok) throw new Error((data && data.message) || ('요청에 실패했습니다 (' + r.status + ')'));
+        // 서버 영문 메시지는 그대로 보이지 않게 한다
+        var m = data && data.message;
+        if (!r.ok) throw new Error(m && /[가-힣]/.test(m) ? m : '요청을 처리하지 못했습니다 (' + r.status + '). 잠시 후 다시 시도해 주세요.');
         var total = null, cr = r.headers.get('content-range');
         if (cr && cr.indexOf('/') >= 0) { var v = cr.split('/')[1]; if (v !== '*') total = +v; }
         return { data: data, total: total };
@@ -131,6 +135,10 @@
     var p = el('div', 'panel'), n = el('div', 'notice');
     n.appendChild(el('b', null, '불러오지 못했습니다'));
     n.appendChild(document.createTextNode(err && err.message ? err.message : '잠시 후 다시 시도해 주세요'));
+    var retry = el('button', 'btn sm', '다시 시도');
+    retry.type = 'button'; retry.style.marginTop = '14px';
+    retry.addEventListener('click', function () { location.reload(); });
+    n.appendChild(el('br')); n.appendChild(retry);
     p.appendChild(n); app.appendChild(p);
   }
 

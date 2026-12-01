@@ -36,7 +36,13 @@
   .item .pt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .item .pt.up { color: var(--wood); } .item .pt.down { color: var(--fire); }
   .item p { grid-column: 1 / -1; }
-  @media (max-width: 620px) { .top { grid-template-columns: 1fr; justify-items: start; } .vs { grid-template-columns: 1fr; } }
+  .ptabs { display: none; }
+  @media (max-width: 620px) {
+    .top { grid-template-columns: 1fr; justify-items: start; } .vs { grid-template-columns: 1fr; }
+    /* 휴대폰은 두 사람 입력을 탭으로 나눔 */
+    .ptabs { display: flex; margin-bottom: 12px; }
+    .pairs .pair.off { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -50,9 +56,13 @@
   </div>
 
   <div id="inputView">
-    <div class="grid g2">
-      <div class="card solid pair"><h2><span>甲</span>첫 번째 사람</h2><div id="formA" style="margin-top:14px"></div></div>
-      <div class="card solid pair"><h2><span>乙</span>두 번째 사람</h2><div id="formB" style="margin-top:14px"></div></div>
+    <div class="seg ptabs" role="tablist">
+      <label><input type="radio" name="ptab" value="0" checked><span>甲 첫 번째 사람</span></label>
+      <label><input type="radio" name="ptab" value="1"><span>乙 두 번째 사람</span></label>
+    </div>
+    <div class="grid g2 pairs">
+      <div class="card solid pair" id="pairA"><h2><span>甲</span>첫 번째 사람</h2><div id="formA" style="margin-top:14px"></div><button class="btn block ptabs" type="button" id="nextBtn" style="margin-top:14px">다음: 두 번째 사람 입력</button></div>
+      <div class="card solid pair off" id="pairB"><h2><span>乙</span>두 번째 사람</h2><div id="formB" style="margin-top:14px"></div></div>
     </div>
     <p class="small muted" style="margin:12px 0 0">태어난 시각을 알면 "시간을 모릅니다"를 풀고 입력해 주세요. 일주는 날짜만으로도 정해집니다.</p>
     <div class="msg" id="msg" style="margin-top:6px"></div>
@@ -87,13 +97,22 @@
   }
   function count(r, elIdx) { return r.elements[elIdx]; }
 
+  // 휴대폰 탭 전환
+  function tab(i) {
+    $('pairA').classList.toggle('off', i !== 0);
+    $('pairB').classList.toggle('off', i !== 1);
+    document.querySelector('input[name="ptab"][value="' + i + '"]').checked = true;
+  }
+  document.querySelectorAll('input[name="ptab"]').forEach(function (r) { r.addEventListener('change', function () { tab(+r.value); }); });
+  $('nextBtn').addEventListener('click', function () { if (fa.get()) { tab(1); $('pairB').scrollIntoView({ block: 'nearest' }); } });
+
   function run() {
     $('msg').textContent = '';
-    var a = fa.get(); if (!a) return;
-    var b = fb.get(); if (!b) return;
+    var a = fa.get(); if (!a) { tab(0); return; }
+    var b = fb.get(); if (!b) { tab(1); return; }
     var ra = S.calc(a), rb = S.calc(b);
-    if (ra.error) { fa.showError(ra.error); return; }
-    if (rb.error) { fb.showError(rb.error); return; }
+    if (ra.error) { tab(0); fa.showError(ra.error); return; }
+    if (rb.error) { tab(1); fb.showError(rb.error); return; }
     var na = a.name || '첫 번째 사람', nb = b.name || '두 번째 사람';
     var A = ra.pillars, B = rb.pillars, items = [], score = 50;
     function add(title, pt, text) { score += pt; items.push({ title: title, pt: pt, text: text }); }

@@ -269,6 +269,7 @@ footer.site-foot { margin-top: 90px; padding: 34px 0 44px; border-top: 1px solid
   .score div { width: 90px; height: 90px; }
   .score b { font-size: 1.9rem; }
   .foot-grid { flex-direction: column; gap: 14px; }
+  .foot-links { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 8px 22px; }
   /* 표는 카드로 풀어서 */
   .tbl-wrap { border: 0; overflow: visible; border-radius: 0; }
   table.tbl { min-width: 0 !important; display: block; }
