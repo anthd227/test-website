@@ -54,7 +54,7 @@
 
     var head = el('header', 'site-head');
     head.innerHTML = '<div class="bar"><a class="logo" href="./"><span class="seal">命</span>' + SITE + '</a>' +
-      '<nav class="gnb" aria-label="주 메뉴">' + MENU.map(function (m) { return '<a class="' + on(m.href).trim() + '" href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</nav>' +
+      '<nav class="gnb" aria-label="주 메뉴"><a class="' + on('index.html').trim() + '" href="./">홈</a>' + MENU.map(function (m) { return '<a class="' + on(m.href).trim() + '" href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</nav>' +
       '<div class="head-tools"><button class="icon-btn" id="themeBtn" type="button" aria-label="밝기 전환" title="밝기 전환">◐</button>' +
       '<button id="menuBtn" type="button" aria-haspopup="dialog">메뉴</button></div></div>';
     document.body.insertBefore(head, bg.nextSibling);
