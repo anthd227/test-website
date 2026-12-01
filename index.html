@@ -53,6 +53,8 @@
   .cal-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 10px; }
   .cal-nav .ttl { position: relative; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
   .cal-nav .ttl small { color: var(--sub); font-weight: 600; font-size: .86rem; margin-left: 3px; }
+  .cal-nav .ttl .dd { font-style: normal; font-size: .8rem; color: var(--sub); margin-left: 4px; }
+  .cal-day:hover { border-color: var(--c1); }
   .cal-nav .ttl input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; touch-action: pan-y; }
   .cal-grid .dow { text-align: center; font-size: .8rem; font-weight: 700; color: var(--sub); padding: 2px 0 4px; }
@@ -216,11 +218,12 @@
     }
     function pillarsOf(x) { return S.calc({ y: x.y, m: x.m, d: x.d, h: 12, mi: 0, calendar: 'solar', correction: 'none' }).pillars; }
     function hz(gz) { return '<span class="gz-inline el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="gz-inline el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>'; }
-    function lunarTxt(lu) { return (lu.leap ? '윤' : '') + lu.m + '.' + lu.d; }
+    function lunarTxt(lu) { return '음' + (lu.leap ? '윤' : '') + lu.m + '.' + lu.d; }
+    var monthOk = (function () { var i = document.createElement('input'); i.setAttribute('type', 'month'); return i.type === 'month'; })();
 
     function drawSum() {
       var gz = S.dayGanzi(sel.y, sel.m, sel.d), lu = S.solarToLunar(sel.y, sel.m, sel.d), pp = pillarsOf(sel), tm = termOn(sel);
-      var h = '<div class="dt"><b>' + sel.m + '/' + sel.d + '</b><span>' + WEEK[sel.w] + '요일' + (same(sel, today) ? ' · 오늘' : '') + '</span></div>';
+      var h = '<div class="dt"><b>' + sel.m + '/' + sel.d + '</b><span>' + sel.y + '년 ' + WEEK[sel.w] + '요일' + (same(sel, today) ? ' · 오늘' : '') + '</span></div>';
       h += '<div class="big">' + hz(gz) + '</div><div class="info"><b>' + S.gzK(gz) + '일</b>' + (lu ? ' · 음력 ' + (lu.leap ? '윤' : '') + lu.m + '월 ' + lu.d + '일' : '');
       h += '<br>' + S.gzK(pp[0]) + '년(' + S.gzH(pp[0]) + ') ' + S.gzK(pp[1]) + '월(' + S.gzH(pp[1]) + ')';
       if (tm) h += '<br><span class="tm">' + tm.name + ' 절입 ' + U.fmtKst(tm.utc).replace(/^.*일 /, '') + '</span>';
@@ -239,7 +242,7 @@
         if (tm && lu) sub += '<span class="x">' + lunarTxt(lu) + '</span>';
         if (me) sub += '<span class="x">' + S.TEN[S.tenGod(me.pillars[2].s, gz.s)] + '</span>';
       }
-      return '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" aria-label="' + x.m + '월 ' + x.d + '일 ' + S.gzK(gz) + '일">' +
+      return '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" aria-pressed="' + same(x, sel) + '"' + (same(x, today) ? ' aria-current="date"' : '') + ' aria-label="' + x.m + '월 ' + x.d + '일 ' + S.gzK(gz) + '일">' +
         '<span class="n' + nc + '">' + x.d + '</span><span class="h el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="h el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>' + sub + '</button>';
     }
 
@@ -257,10 +260,18 @@
       }
       $('calGrid').className = 'cal-grid' + (view === 'week' ? ' wk' : '');
       $('calGrid').innerHTML = h;
-      // 머리말 월주는 그달 절입 뒤 기준
-      var mp = pillarsOf(mk(sel.y, sel.m, 15))[1];
-      $('calTtl').innerHTML = sel.y + '년<small>' + S.gzH(S.yearGanzi(sel.y)) + '</small> ' + sel.m + '월<small>' + S.gzH(mp) + '</small>' +
-        '<input type="month" aria-label="연월 선택" min="1900-01" max="2100-12" value="' + sel.y + '-' + (sel.m < 10 ? '0' : '') + sel.m + '">';
+      var ttl, ym = sel;
+      if (view === 'week') {
+        // 그 주 목요일이 든 달 기준으로 몇째 주인지
+        var thu = mk(start.y, start.m, start.d + 4), end = mk(start.y, start.m, start.d + 6);
+        ym = thu;
+        ttl = thu.y + '년 ' + thu.m + '월 ' + Math.ceil(thu.d / 7) + '주<small>' + start.m + '.' + start.d + ' ~ ' + end.m + '.' + end.d + '</small>';
+      } else {
+        // 머리말 월주는 그달 절입 뒤 기준
+        var mp = pillarsOf(mk(sel.y, sel.m, 15))[1];
+        ttl = sel.y + '년<small>' + S.gzH(S.yearGanzi(sel.y)) + '</small> ' + sel.m + '월<small>' + S.gzH(mp) + '</small>';
+      }
+      $('calTtl').innerHTML = ttl + (monthOk ? '<i class="dd">▾</i><input type="month" aria-label="연월 선택" min="1900-01" max="2100-12" value="' + ym.y + '-' + (ym.m < 10 ? '0' : '') + ym.m + '">' : '');
       $('calNote').textContent = me ? (view === 'week' ? '날짜 아래는 음력과 내 일간 기준 십신입니다.' : '주 보기로 바꾸면 날마다 내 일간 기준 십신도 함께 봅니다.') : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 사주를 저장해 두면 날마다 십신도 표시됩니다.';
     }
     function draw() { drawSum(); drawGrid(); }
@@ -282,7 +293,10 @@
     });
     $('calTtl').addEventListener('change', function (ev) {
       var v = /^(\d{4})-(\d{2})$/.exec(ev.target.value || ''); if (!v) return;
-      var x = mk(+v[1], +v[2], 1); if (inRange(x)) { sel = x; draw(); }
+      var x = mk(+v[1], +v[2], 1);
+      // 주 보기는 그달 첫째 주(첫 목요일이 든 주)로
+      if (view === 'week') x = mk(x.y, x.m, 1 + (11 - x.w) % 7);
+      if (inRange(x)) { sel = x; draw(); }
     });
     // 좌우로 밀어 넘기기
     var sx = null, sy = 0;
