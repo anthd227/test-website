@@ -50,12 +50,33 @@
   .cal-sum .info { min-width: 0; font-size: .88rem; color: var(--sub); line-height: 1.6; }
   .cal-sum .info b { color: var(--ink); font-size: .98rem; }
   .cal-sum .info .tm { color: var(--c1); font-weight: 700; }
-  .cal-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 10px; }
-  .cal-nav .ttl { position: relative; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+  .cal-nav { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 10px; }
+  .cal-nav .ttl { padding: 6px 12px; border: 0; border-radius: 12px; background: none; cursor: pointer; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; white-space: nowrap; transition: background .15s; }
+  .cal-nav .ttl:hover, .cal-nav .ttl[aria-expanded="true"] { background: var(--glass2); }
   .cal-nav .ttl small { color: var(--sub); font-weight: 600; font-size: .86rem; margin-left: 3px; }
-  .cal-nav .ttl .dd { font-style: normal; font-size: .8rem; color: var(--sub); margin-left: 4px; }
+  .cal-nav .ttl .dd { display: inline-block; font-style: normal; font-size: .8rem; color: var(--sub); margin-left: 4px; transition: transform .2s; }
+  .cal-nav .ttl[aria-expanded="true"] .dd { transform: rotate(180deg); }
   .cal-day:hover { border-color: var(--c1); }
-  .cal-nav .ttl input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  /* 연월 선택 */
+  .cal-pick { position: absolute; top: calc(100% + 8px); left: 50%; z-index: 25; width: min(340px, 100%); padding: 14px; border-radius: 20px;
+    background: var(--bg2); border: 1px solid var(--line); box-shadow: var(--shadow); transform: translateX(-50%); animation: calPop .18s ease-out; }
+  @keyframes calPop { from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(.98); } }
+  .cal-pick .yr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .cal-pick .yr .icon-btn { width: 34px; height: 34px; font-size: .8rem; }
+  .cal-pick .yr label { display: flex; align-items: baseline; justify-content: center; gap: 4px; font-family: var(--serif); font-weight: 900; }
+  .cal-pick .yr input { width: 2.9em; padding: 2px 0; border: 0; border-bottom: 2px solid transparent; background: none; text-align: center; font-family: var(--serif); font-size: 1.3rem; font-weight: 900; -moz-appearance: textfield; appearance: textfield; }
+  .cal-pick .yr input:focus { outline: 0; border-bottom-color: var(--c1); }
+  .cal-pick .yr input::-webkit-inner-spin-button, .cal-pick .yr input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .cal-pick .yr small { color: var(--sub); font-size: .9rem; font-weight: 700; }
+  .cal-pick .ms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cal-pick .ms button { display: grid; gap: 1px; justify-items: center; padding: 9px 0 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+  .cal-pick .ms button:hover { border-color: var(--c1); transform: translateY(-1px); }
+  .cal-pick .ms b { font-size: .95rem; }
+  .cal-pick .ms span { font-family: var(--serif); font-weight: 900; font-size: .82rem; line-height: 1.2; }
+  .cal-pick .ms .now { border-color: var(--c1); }
+  .cal-pick .ms .on { background: var(--ink); color: var(--bg); border-color: transparent; }
+  .cal-pick .ms .on span { filter: brightness(1.25); }
+  .cal-pick .ft { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; touch-action: pan-y; }
   .cal-grid .dow { text-align: center; font-size: .8rem; font-weight: 700; color: var(--sub); padding: 2px 0 4px; }
   .cal-grid .sun { color: var(--fire); }
@@ -109,8 +130,9 @@
       <div class="card solid cal-sum" id="calSum"></div>
       <div class="cal-nav">
         <button class="icon-btn" type="button" id="calPrev" aria-label="이전">◀</button>
-        <div class="ttl" id="calTtl"></div>
+        <button class="ttl" type="button" id="calTtl" aria-haspopup="dialog" aria-expanded="false"></button>
         <button class="icon-btn" type="button" id="calNext" aria-label="다음">▶</button>
+        <div class="cal-pick hide" id="calPick" role="dialog" aria-label="연월 선택"></div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <p class="cal-note" id="calNote"></p>
@@ -275,7 +297,7 @@
     function pillarsOf(x) { return S.calc({ y: x.y, m: x.m, d: x.d, h: 12, mi: 0, calendar: 'solar', correction: 'none' }).pillars; }
     function hz(gz) { return '<span class="gz-inline el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="gz-inline el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>'; }
     function lunarTxt(lu) { return '음' + (lu.leap ? '윤' : '') + lu.m + '.' + lu.d; }
-    var monthOk = (function () { var i = document.createElement('input'); i.setAttribute('type', 'month'); return i.type === 'month'; })();
+    var curYm = today, pickY = today.y;
 
     function drawSum() {
       var gz = S.dayGanzi(sel.y, sel.m, sel.d), lu = S.solarToLunar(sel.y, sel.m, sel.d), pp = pillarsOf(sel), tm = termOn(sel), hol = holOn(sel);
@@ -333,7 +355,8 @@
         var mp = pillarsOf(mk(sel.y, sel.m, 15))[1];
         ttl = sel.y + '년<small>' + S.gzH(S.yearGanzi(sel.y)) + '</small> ' + sel.m + '월<small>' + S.gzH(mp) + '</small>';
       }
-      $('calTtl').innerHTML = ttl + (monthOk ? '<i class="dd">▾</i><input type="month" aria-label="연월 선택" min="1900-01" max="2100-12" value="' + ym.y + '-' + (ym.m < 10 ? '0' : '') + ym.m + '">' : '');
+      curYm = ym;
+      $('calTtl').innerHTML = ttl + '<i class="dd">▾</i>';
       $('calNote').textContent = me ? (view === 'week' ? '날짜 아래는 음력과 내 일간 기준 십신입니다.' : '주 보기로 바꾸면 날마다 내 일간 기준 십신도 함께 봅니다.') : '날짜를 누르면 그날의 일진과 음력, 절기를 봅니다. 사주를 저장해 두면 날마다 십신도 표시됩니다.';
     }
     function draw() { drawSum(); drawGrid(); }
@@ -342,6 +365,7 @@
       var x = view === 'week' ? mk(sel.y, sel.m, sel.d + 7 * dir) : mk(sel.y, sel.m + dir, 1);
       if (view === 'month') x = mk(x.y, x.m, Math.min(sel.d, mk(x.y, x.m + 1, 0).d));
       if (inRange(x)) { sel = x; draw(); }
+      openPick(false);
     }
     $('calPrev').addEventListener('click', function () { move(-1); });
     $('calNext').addEventListener('click', function () { move(1); });
@@ -353,13 +377,48 @@
       var b = ev.target.closest('.cal-day'); if (!b) return;
       var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); draw();
     });
-    $('calTtl').addEventListener('change', function (ev) {
-      var v = /^(\d{4})-(\d{2})$/.exec(ev.target.value || ''); if (!v) return;
-      var x = mk(+v[1], +v[2], 1);
+    // 연월 선택 팝업
+    function drawPick() {
+      var h = '<div class="yr"><button class="icon-btn" type="button" data-y="-1" aria-label="이전 해">◀</button>' +
+        '<label><input type="number" inputmode="numeric" min="1900" max="2100" value="' + pickY + '" aria-label="연도">년<small>' + S.gzH(S.yearGanzi(pickY)) + '</small></label>' +
+        '<button class="icon-btn" type="button" data-y="1" aria-label="다음 해">▶</button></div><div class="ms">';
+      for (var m = 1; m <= 12; m++) {
+        var mp = pillarsOf(mk(pickY, m, 15))[1];
+        var cls = (pickY === curYm.y && m === curYm.m ? 'on' : '') + (pickY === today.y && m === today.m ? ' now' : '');
+        h += '<button type="button" data-m="' + m + '" class="' + cls.trim() + '"><b>' + m + '월</b><span><span class="el-' + S.stemEl(mp.s) + ' el-text">' + S.STEM_H[mp.s] + '</span><span class="el-' + S.BR_EL[mp.b] + ' el-text">' + S.BR_H[mp.b] + '</span></span></button>';
+      }
+      h += '</div><div class="ft"><button class="btn sm" type="button" data-act="now">이번 달</button><button class="btn sm" type="button" data-act="close">닫기</button></div>';
+      $('calPick').innerHTML = h;
+    }
+    function openPick(open) {
+      if (open) { pickY = curYm.y; drawPick(); }
+      $('calPick').classList.toggle('hide', !open);
+      $('calTtl').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function goMonth(y, m) {
+      var x = mk(y, m, 1);
       // 주 보기는 그달 첫째 주(첫 목요일이 든 주)로
       if (view === 'week') x = mk(x.y, x.m, 1 + (11 - x.w) % 7);
       if (inRange(x)) { sel = x; draw(); }
+    }
+    $('calTtl').addEventListener('click', function () { openPick($('calPick').classList.contains('hide')); });
+    $('calPick').addEventListener('click', function (ev) {
+      // 다시 그리면 누른 버튼이 문서에서 빠져 바깥 클릭으로 오인되므로 여기서 멈춘다
+      ev.stopPropagation();
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-y')) { pickY = Math.max(1900, Math.min(2100, pickY + +b.getAttribute('data-y'))); drawPick(); }
+      else if (b.hasAttribute('data-m')) { goMonth(pickY, +b.getAttribute('data-m')); openPick(false); }
+      else if (b.getAttribute('data-act') === 'now') { sel = today; draw(); openPick(false); }
+      else openPick(false);
     });
+    $('calPick').addEventListener('change', function (ev) {
+      var y = parseInt(ev.target.value, 10);
+      if (y >= 1900 && y <= 2100) pickY = y;
+      drawPick();
+    });
+    $('calPick').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') ev.target.blur(); });
+    document.addEventListener('click', function (ev) { if (!ev.target.closest('.cal-nav')) openPick(false); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') openPick(false); });
     // 좌우로 밀어 넘기기
     var sx = null, sy = 0;
     $('calGrid').addEventListener('touchstart', function (ev) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
