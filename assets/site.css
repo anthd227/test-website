@@ -133,7 +133,8 @@ button.chip { cursor: pointer; }
 
 /* 명식 표 */
 .pillars { display: grid; grid-template-columns: 54px repeat(4, 1fr); gap: 8px 10px; align-items: center; text-align: center; }
-.pillars .gz { max-width: 132px; margin: 0 auto; }
+.pillars .gz { max-width: 108px; margin: 0 auto; }
+.pillars .gz b { font-size: clamp(1.4rem, 6vw, 2.2rem); }
 .pillars .rh { font-size: .76rem; color: var(--sub); font-weight: 600; text-align: left; }
 .pillars .ch { font-size: .86rem; font-weight: 700; }
 .pillars .ch small { display: block; font-weight: 500; color: var(--sub); font-size: .72rem; }
