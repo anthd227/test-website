@@ -79,6 +79,9 @@
       refreshing = call('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } })
         .then(function (d) { return keepSession(d, d.user || s.user).access_token; }, function (e) {
           // 로그인 기간이 끝났으면 로그아웃 상태로 (인터넷이 끊긴 경우는 그대로 둔다)
+          // 다른 탭이 먼저 새로 받아 두었으면 그것을 쓴다
+          var now = session();
+          if (now && now.refresh_token !== s.refresh_token) return now.access_token;
           if (e.status === 400 || e.status === 401 || e.status === 403) { lsSet(AUTH, null); badge(); }
           return null;
         })
