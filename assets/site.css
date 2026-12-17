@@ -41,6 +41,8 @@ h1, h2, h3 { font-family: var(--serif); text-wrap: balance; }
 .head-tools { display: flex; align-items: center; gap: 6px; }
 .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); cursor: pointer; display: grid; place-items: center; font-size: 1rem; line-height: 1; }
 .icon-btn:hover { background: var(--glass2); }
+.icon-btn.acct { color: var(--sub); }
+.icon-btn.acct.on { background: var(--c1); border-color: transparent; color: #fff; }
 #menuBtn { display: none; height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--ink); color: var(--bg); font-size: .88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* 전체 메뉴 (모바일) */
@@ -166,7 +168,7 @@ button.chip { cursor: pointer; }
 .field { display: grid; gap: 6px; }
 .field > span, .field > label.cap { font-size: .84rem; font-weight: 700; color: var(--sub); }
 .field .opt { font-weight: 400; }
-input[type="text"], input[type="number"], input[type="time"], input[type="date"], input[type="password"], input[type="search"], select, textarea {
+input[type="text"], input[type="number"], input[type="time"], input[type="date"], input[type="email"], input[type="password"], input[type="search"], select, textarea {
   width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass2); outline: none; }
 textarea { height: auto; padding: 12px 14px; }
 input, select, textarea { min-width: 0; max-width: 100%; }

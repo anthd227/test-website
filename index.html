@@ -23,6 +23,7 @@
 <script src="assets/saju-core.js"></script>
 <script src="assets/saju-data.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/cloud.js"></script>
 <script src="assets/book.js"></script>
 <style>
   .home-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
@@ -200,7 +201,7 @@
     <aside class="home-side">
       <div class="card solid quick">
         <h2>빠른 사주 보기</h2>
-        <p class="muted small">입력한 정보는 서버로 보내지 않습니다.</p>
+        <p class="muted small">입력한 정보는 서버로 보내지 않습니다. 내 사주로 저장하려면 사주풀이 화면에서 저장해 주세요.</p>
         <div id="mine"></div>
         <div id="quickForm"></div>
         <div class="more"><a href="saju.html">출생 지역·시간 보정까지 입력 ›</a><a href="guide.html">사주가 처음이라면 ›</a></div>
@@ -483,6 +484,8 @@
       var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); selHour = +b.getAttribute('data-h'); draw();
     });
     function draw() { drawSum(); drawGrid(); }
+    // 계정에서 다른 기기의 기록을 받아 오면 다시 그린다 (내 사주가 바뀌면 새로 읽음)
+    document.addEventListener('saju:sync', function (ev) { if (!ev.detail.profile) { ev.preventDefault(); draw(); } });
     $('calSum').addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-note')) { var n = B.note(b.getAttribute('data-note')); if (n) B.openEditor(n, draw); }

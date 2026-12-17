@@ -57,13 +57,15 @@
     head.innerHTML = '<div class="bar"><a class="logo" href="./"><span class="seal">命</span>' + SITE + '</a>' +
       '<nav class="gnb" aria-label="주 메뉴"><a class="' + on('index.html').trim() + '" href="./">홈</a>' + MENU.map(function (m) { return '<a class="' + on(m.href).trim() + '" href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</nav>' +
       '<div class="head-tools"><button class="icon-btn" id="themeBtn" type="button" aria-label="밝기 전환" title="밝기 전환">◐</button>' +
+      '<a class="icon-btn acct" id="acctBtn" href="account.html" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>' +
       '<button id="menuBtn" type="button" aria-haspopup="dialog">메뉴</button></div></div>';
     document.body.insertBefore(head, bg.nextSibling);
 
     var sheet = el('div', 'sheet'); sheet.id = 'sheet';
     sheet.innerHTML = '<div class="sheet-panel" role="dialog" aria-label="전체 메뉴"><div class="grab"></div><button type="button" class="close" id="sheetClose">닫기</button><h4>바로 보기</h4>' +
       '<a class="item' + on('index.html') + '" href="./"><span class="ic">家</span><span><b>홈</b><small>오늘의 일진과 빠른 사주 보기</small></span></a>' +
-      MENU.slice(0, 4).map(item).join('') + '<h4>읽을거리</h4>' + MENU.slice(4).map(item).join('') + '</div>';
+      MENU.slice(0, 4).map(item).join('') + '<h4>읽을거리</h4>' + MENU.slice(4).map(item).join('') +
+      '<h4>계정</h4><a class="item' + on('account.html') + '" href="account.html"><span class="ic">我</span><span><b>로그인 · 내 계정</b><small>내 사주와 사람과 기록을 계정에 저장</small></span></a></div>';
     function item(m) { return '<a class="item' + on(m.href) + '" href="' + m.href + '"><span class="ic">' + m.ic + '</span><span><b>' + m.name + '</b><small>' + m.desc + '</small></span></a>'; }
     document.body.appendChild(sheet);
 
@@ -76,7 +78,7 @@
     var foot = el('footer', 'site-foot');
     foot.innerHTML = '<div class="wrap"><div class="foot-grid"><div><div class="logo"><span class="seal">命</span>' + SITE + '</div></div>' +
       '<div class="foot-links"><a href="./">홈</a>' + MENU.map(function (m) { return '<a href="' + m.href + '">' + m.name + '</a>'; }).join('') + '</div></div>' +
-      '<p class="foot-note">이곳의 풀이는 전통 명리 이론을 바탕으로 한 참고 자료입니다. 중요한 결정은 스스로의 판단과 전문가의 조언을 따르시기 바랍니다. 입력한 생년월일은 서버로 보내지 않고 이 기기 안에서만 계산·저장합니다.</p>' +
+      '<p class="foot-note">이곳의 풀이는 전통 명리 이론을 바탕으로 한 참고 자료입니다. 중요한 결정은 스스로의 판단과 전문가의 조언을 따르시기 바랍니다. 계산은 이 기기 안에서 하며, 로그인하면 저장한 내 사주와 사람과 기록을 계정에 보관해 다른 기기에서도 볼 수 있습니다. 로그인하지 않으면 이 기기에만 저장합니다.</p>' +
       '<p class="foot-note">' + SITE + ' · 2026</p></div>';
     document.body.appendChild(foot);
 
@@ -104,8 +106,19 @@
   function getProfile() {
     try { var v = JSON.parse(localStorage.getItem('saju.profile') || 'null'); return v && v.y ? v : null; } catch (e) { return null; }
   }
-  function saveProfile(p) { try { localStorage.setItem('saju.profile', JSON.stringify(p)); return true; } catch (e) { return false; } }
-  function clearProfile() { try { localStorage.removeItem('saju.profile'); } catch (e) {} }
+  // 저장 시각을 함께 남겨 다른 기기와 합칠 때 최근 것을 쓴다
+  function saveProfile(p) {
+    var o = {}, k;
+    for (k in p) o[k] = p[k];
+    o.savedAt = Date.now();
+    try { localStorage.setItem('saju.profile', JSON.stringify(o)); } catch (e) { return false; }
+    if (window.SajuCloud) window.SajuCloud.touch();
+    return true;
+  }
+  function clearProfile() {
+    try { localStorage.setItem('saju.profile', JSON.stringify({ clearedAt: Date.now() })); } catch (e) {}
+    if (window.SajuCloud) window.SajuCloud.touch();
+  }
 
   /* ---------- 주소 ↔ 입력값 ---------- */
   function toQuery(v) {

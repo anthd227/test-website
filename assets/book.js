@@ -14,14 +14,15 @@
   function hasId(o) { return o && typeof o.id === 'string' && o.id; }
 
   /* ---------- 저장 ---------- */
-  function blank() { return { v: 1, groups: [{ id: 'g-family', name: '가족' }, { id: 'g-friend', name: '친구' }], people: [], notes: [] }; }
+  function blank() { return { v: 1, groups: [{ id: 'g-family', name: '가족' }, { id: 'g-friend', name: '친구' }], people: [], notes: [], deleted: {} }; }
   function norm(v) {
     if (!v || typeof v !== 'object') return null;
     return {
       v: 1,
       groups: (Array.isArray(v.groups) ? v.groups : []).filter(function (g) { return hasId(g) && g.name; }),
       people: (Array.isArray(v.people) ? v.people : []).filter(function (p) { return hasId(p) && p.birth && cleanBirth(p.birth).y && p.birth.m && p.birth.d; }),
-      notes: (Array.isArray(v.notes) ? v.notes : []).filter(function (n) { return hasId(n) && /^\d{4}-\d{2}-\d{2}$/.test(n.date); })
+      notes: (Array.isArray(v.notes) ? v.notes : []).filter(function (n) { return hasId(n) && /^\d{4}-\d{2}-\d{2}$/.test(n.date); }),
+      deleted: v.deleted && typeof v.deleted === 'object' && !Array.isArray(v.deleted) ? v.deleted : {}
     };
   }
   // 가져온 파일의 생년월일 값은 숫자로만 받는다
@@ -42,24 +43,33 @@
     return data;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
     catch (e) { alert('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); return false; }
+    // 로그인해 있으면 계정에도 저장
+    if (window.SajuCloud) window.SajuCloud.touch();
+    return true;
   }
   // 다른 탭에서 바꾸면 다시 읽는다
   window.addEventListener('storage', function (ev) { if (ev.key === KEY) data = null; });
+  // 계정에서 받아 합친 뒤에도 다시 읽는다
+  document.addEventListener('saju:sync', function (ev) { if (ev.detail && ev.detail.book) data = null; });
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
-  function drop(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) { list.splice(i, 1); return; } }
+  // 지운 항목은 다른 기기와 합칠 때 되살아나지 않도록 지운 시각을 남긴다
+  function drop(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list.splice(i, 1); break; }
+    load().deleted[id] = Date.now();
+  }
 
   /* ---------- 그룹 ---------- */
   function groups() { return load().groups; }
   function group(id) { return id ? find(load().groups, id) : null; }
-  function addGroup(name) { var g = { id: uid('g'), name: name }; load().groups.push(g); save(); return g; }
-  function updateGroup(id, patch) { var g = group(id); if (!g) return; for (var k in patch) g[k] = patch[k]; save(); }
+  function addGroup(name) { var g = { id: uid('g'), name: name, created: Date.now() }; load().groups.push(g); save(); return g; }
+  function updateGroup(id, patch) { var g = group(id); if (!g) return; for (var k in patch) g[k] = patch[k]; g.updated = Date.now(); save(); }
   function removeGroup(id) {
     var D = load();
     drop(D.groups, id);
-    D.people.forEach(function (p) { if (p.group === id) p.group = ''; });
+    D.people.forEach(function (p) { if (p.group === id) { p.group = ''; p.updated = Date.now(); } });
     save();
   }
 
@@ -68,7 +78,8 @@
   function person(id) { return find(load().people, id); }
   function savePerson(p) {
     var D = load();
-    if (!p.id) { p.id = uid('p'); p.created = Date.now(); D.people.push(p); }
+    p.updated = Date.now();
+    if (!p.id) { p.id = uid('p'); p.created = p.updated; D.people.push(p); }
     else { var o = find(D.people, p.id); if (o) { for (var k in p) o[k] = p[k]; p = o; } else D.people.push(p); }
     save();
     return p;
@@ -76,7 +87,11 @@
   function removePerson(id) {
     var D = load();
     drop(D.people, id);
-    D.notes.forEach(function (n) { n.people = n.people.filter(function (x) { return x !== id; }); });
+    D.notes.forEach(function (n) {
+      if (n.people.indexOf(id) < 0) return;
+      n.people = n.people.filter(function (x) { return x !== id; });
+      n.updated = Date.now();
+    });
     save();
   }
   // 달력에 생일을 띄우는 사람인지 (사람별 · 그룹별 설정)
@@ -254,6 +269,8 @@
     ['groups', 'people', 'notes'].forEach(function (k) {
       v[k].forEach(function (x) {
         if (k === 'notes' && !Array.isArray(x.people)) x.people = [];
+        // 지웠던 항목을 파일로 되살리면 지운 기록보다 나중으로
+        if (D.deleted[x.id]) { delete D.deleted[x.id]; x.updated = Date.now(); }
         var o = find(D[k], x.id);
         if (o) { for (var f in x) o[f] = x[f]; } else D[k].push(x);
         cnt[k]++;
