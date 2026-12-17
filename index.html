@@ -23,6 +23,7 @@
 <script src="assets/saju-core.js"></script>
 <script src="assets/saju-data.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/book.js"></script>
 <style>
   .home-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
   .home-side { position: sticky; top: 92px; padding-top: 34px; }
@@ -89,6 +90,17 @@
   .cal-day .x { font-size: .64rem; line-height: 1.3; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .cal-day .x.tm { color: var(--c1); font-weight: 700; }
   .cal-day .x.hol { color: var(--fire); font-weight: 700; white-space: normal; word-break: break-all; }
+  /* 생일 · 기록 표시 */
+  .cal-day .x.bd, .cal-day .x.nt { align-self: stretch; margin-top: 1px; padding: 0 3px; border-radius: 4px; font-weight: 700; }
+  .cal-day .x.bd { color: var(--c1); background: color-mix(in srgb, var(--c1) 16%, transparent); }
+  .cal-day .x.nt { color: var(--ink); background: var(--glass2); }
+  .cal-grid.wk .cal-day .dots { display: flex; gap: 3px; height: 5px; }
+  .cal-grid.wk .cal-day .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--sub); }
+  .cal-grid.wk .cal-day .dots i.bd { background: var(--c1); }
+  .cal-items { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .cal-items .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .cal-items .chip.bd { color: var(--c1); border-color: color-mix(in srgb, var(--c1) 45%, transparent); }
+  .cal-items .chip.add { background: var(--ink); color: var(--bg); border-color: transparent; }
   .cal-day.out { opacity: .38; }
   .cal-day.today .n { margin-left: 3px; padding: 0 5px; border-radius: 6px; background: var(--c1); color: #fff; }
   .cal-day.sel { border-color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1), 0 4px 12px rgba(0,0,0,.15); background: var(--glass2); background: color-mix(in srgb, var(--c1) 24%, var(--bg2)); }
@@ -133,6 +145,7 @@
     .cal-day { border-radius: 10px; }
     .cal-day .n { padding-left: 3px; font-size: .74rem; }
     .cal-day .x { font-size: .58rem; letter-spacing: -0.04em; }
+    .cal-day .x.bd, .cal-day .x.nt { padding: 0 2px; }
     .cal { --tc: 40px; --cg: 3px; --rh: 50px; }
     .cal-grid.wk .cal-day .n { font-size: .95rem; }
     .cal-grid.wk .cal-day .wg { font-size: .74rem; }
@@ -200,6 +213,7 @@
       <div class="grid g3 menu-grid">
         <a class="card menu-card" href="saju.html"><div class="ic">命</div><h3>사주풀이</h3><p>명식표, 오행 분포, 십신, 신살, 대운과 세운까지 한 화면에서 봅니다.</p></a>
         <a class="card menu-card" href="today.html"><div class="ic">日</div><h3>오늘의 운세</h3><p>오늘의 일진이 내 일간에 어떤 기운으로 들어오는지, 한 주의 흐름과 함께 봅니다.</p></a>
+        <a class="card menu-card" href="people.html"><div class="ic">緣</div><h3>사람과 기록</h3><p>주변 사람들의 생년월일을 그룹으로 묶어 두고, 달력에 생일과 그날의 기록을 띄웁니다.</p></a>
         <a class="card menu-card" href="match.html"><div class="ic">合</div><h3>궁합</h3><p>두 사람의 일간과 일지, 오행의 보완 관계를 견주어 봅니다.</p></a>
         <a class="card menu-card" href="ilju.html"><div class="ic">柱</div><h3>일주 사전</h3><p>갑자부터 계해까지 육십갑자 60가지 일주의 성향을 찾아봅니다.</p></a>
         <a class="card menu-card" href="guide.html"><div class="ic">學</div><h3>명리 기초</h3><p>음양오행, 천간과 지지, 십신, 합과 충, 용어 사전을 정리했습니다.</p></a>
@@ -236,7 +250,7 @@
 
 <script>
 (function () {
-  var S = Saju, D = SajuData, U = SajuSite;
+  var S = Saju, D = SajuData, U = SajuSite, B = SajuBook;
 
   // 빠른 입력
   var bf = U.birthForm(document.getElementById('quickForm'), { name: false, advanced: false });
@@ -351,7 +365,13 @@
       }
       if (same(sel, today)) h += '<br><a class="tm" href="today.html">오늘의 운세 보기 ›</a>';
       else h += '<br><a class="tm" href="today.html?date=' + sel.y + '-' + sel.m + '-' + sel.d + '">이 날의 운세 보기 ›</a>';
-      $('calSum').innerHTML = h + '</div>';
+      var it = '';
+      B.birthdaysOn(sel, lu).forEach(function (b) {
+        it += '<a class="chip bd" href="people.html?id=' + encodeURIComponent(b.person.id) + '">' + U.esc(b.person.name) + ' 생일' + (b.person.birth.calendar === 'lunar' ? '(음력)' : '') + ' · 만 ' + b.age + '세</a>';
+      });
+      B.notesOn(B.key(sel.y, sel.m, sel.d)).forEach(function (n) { it += '<button type="button" class="chip" data-note="' + U.esc(n.id) + '">' + U.esc(B.noteTitle(n)) + '</button>'; });
+      it += '<button type="button" class="chip add" data-act="note">+ 기록 쓰기</button>';
+      $('calSum').innerHTML = h + '</div><div class="cal-items">' + it + '</div>';
     }
 
     function cell(x, out) {
@@ -361,7 +381,7 @@
       // 주 보기 머리줄은 날짜와 일진만 (음력·십신은 위 카드에서)
       if (view === 'week') {
         return '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" aria-pressed="' + same(x, sel) + '"' + (same(x, today) ? ' aria-current="date"' : '') + ' aria-label="' + x.m + '월 ' + x.d + '일 ' + S.gzK(gz) + '일' + (hol ? ' ' + holName(hol) : '') + '">' +
-          '<span class="n' + nc + '">' + x.d + '</span><span class="wg"><i class="el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</i><i class="el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</i></span></button>';
+          '<span class="n' + nc + '">' + x.d + '</span><span class="wg"><i class="el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</i><i class="el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</i></span>' + dots(x, lu) + '</button>';
       }
       if (hol) {
         sub = '<span class="x hol">' + holName(hol, true) + '</span>';
@@ -374,7 +394,20 @@
         if (me) sub += '<span class="x">' + S.TEN[S.tenGod(me.pillars[2].s, gz.s)] + '</span>';
       }
       return '<button type="button" class="' + cls + '" data-d="' + x.y + '-' + x.m + '-' + x.d + '" aria-pressed="' + same(x, sel) + '"' + (same(x, today) ? ' aria-current="date"' : '') + ' aria-label="' + x.m + '월 ' + x.d + '일 ' + S.gzK(gz) + '일">' +
-        '<span class="n' + nc + '">' + x.d + '</span><span class="h el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="h el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>' + sub + '</button>';
+        '<span class="n' + nc + '">' + x.d + '</span><span class="h el-' + S.stemEl(gz.s) + '">' + S.STEM_H[gz.s] + '</span><span class="h el-' + S.BR_EL[gz.b] + '">' + S.BR_H[gz.b] + '</span>' + sub + marks(x, lu) + '</button>';
+    }
+
+    // 칸 안의 생일 · 기록 (두 줄까지, 넘치면 +n)
+    function marks(x, lu) {
+      var items = [];
+      B.birthdaysOn(x, lu).forEach(function (b) { items.push('<span class="x bd">' + U.esc(b.person.name) + '</span>'); });
+      B.notesOn(B.key(x.y, x.m, x.d)).forEach(function (n) { items.push('<span class="x nt">' + U.esc(B.noteTitle(n)) + '</span>'); });
+      if (items.length > 2) return items.slice(0, 1).join('') + '<span class="x">+' + (items.length - 1) + '</span>';
+      return items.join('');
+    }
+    function dots(x, lu) {
+      var bd = B.birthdaysOn(x, lu).length, nt = B.notesOn(B.key(x.y, x.m, x.d)).length;
+      return '<span class="dots">' + (bd ? '<i class="bd"></i>' : '') + (nt ? '<i></i>' : '') + '</span>';
     }
 
     function drawGrid() {
@@ -450,6 +483,11 @@
       var a = b.getAttribute('data-d').split('-'); sel = mk(+a[0], +a[1], +a[2]); selHour = +b.getAttribute('data-h'); draw();
     });
     function draw() { drawSum(); drawGrid(); }
+    $('calSum').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-note')) { var n = B.note(b.getAttribute('data-note')); if (n) B.openEditor(n, draw); }
+      else if (b.getAttribute('data-act') === 'note') B.openEditor({ date: B.key(sel.y, sel.m, sel.d) }, draw);
+    });
 
     function move(dir) {
       var x = view === 'week' ? mk(sel.y, sel.m, sel.d + 7 * dir) : mk(sel.y, sel.m + dir, 1);

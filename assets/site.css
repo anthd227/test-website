@@ -166,7 +166,7 @@ button.chip { cursor: pointer; }
 .field { display: grid; gap: 6px; }
 .field > span, .field > label.cap { font-size: .84rem; font-weight: 700; color: var(--sub); }
 .field .opt { font-weight: 400; }
-input[type="text"], input[type="number"], input[type="time"], input[type="password"], input[type="search"], select, textarea {
+input[type="text"], input[type="number"], input[type="time"], input[type="date"], input[type="password"], input[type="search"], select, textarea {
   width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass2); outline: none; }
 textarea { height: auto; padding: 12px 14px; }
 input, select, textarea { min-width: 0; max-width: 100%; }
@@ -223,6 +223,18 @@ footer.site-foot { margin-top: 90px; padding: 34px 0 44px; border-top: 1px solid
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .foot-links a:hover { color: var(--ink); }
 .foot-note { margin-top: 18px; font-size: .8rem; opacity: .85; max-width: 720px; }
+
+/* 사람과 기록 */
+.note-sheet .sheet-panel { max-width: 640px; margin: 0 auto; }
+.note-sheet h3 { margin: 6px 0 16px; }
+.note-sheet .chips .chip { cursor: pointer; }
+.note-tbl td.dt { white-space: nowrap; }
+.note-tbl td.h { font-size: 1.05rem; }
+.note-tbl tr.today td.dt { color: var(--c1); font-weight: 700; }
+.note-open { padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font-weight: 700; }
+.note-open:hover { color: var(--c1); }
+.note-tbl small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--sub); font-size: .8rem; white-space: pre-line; }
+.note-tbl a.tag:hover { border-color: var(--c1); }
 
 .hide { display: none !important; }
 
@@ -281,6 +293,13 @@ footer.site-foot { margin-top: 90px; padding: 34px 0 44px; border-top: 1px solid
   .tbl td::before { content: attr(data-label); position: absolute; left: 0; top: 4px; width: 72px; color: var(--sub); font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif; font-size: .76rem; font-weight: 700; line-height: 1.9; }
   .tbl td br { display: none; }
   .tbl td .small { margin-left: 6px; }
+  /* 기록 표: 날짜 · 간지 · 제목을 한 덩어리로 */
+  .note-tbl td.dt, .note-tbl td.t { padding-left: 0; }
+  .note-tbl td.dt::before, .note-tbl td.t::before { display: none; }
+  .note-tbl td.dt { font-size: .84rem; color: var(--sub); }
+  .note-tbl td.h { display: inline-block; padding: 2px 14px 2px 0; }
+  .note-tbl td.h::before { position: static; display: inline; width: auto; margin-right: 5px; line-height: 1; }
+  .note-tbl td.t { padding-top: 6px; }
 }
 @media (max-width: 380px) {
   .wrap { padding: 0 12px; }

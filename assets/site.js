@@ -17,6 +17,7 @@
   var MENU = [
     { href: 'saju.html', ic: '命', name: '사주풀이', desc: '만세력으로 내 사주 여덟 글자 보기', tab: '사주' },
     { href: 'today.html', ic: '日', name: '오늘의 운세', desc: '오늘 일진과 한 주의 흐름', tab: '오늘' },
+    { href: 'people.html', ic: '緣', name: '사람과 기록', desc: '내 사람들의 생일·사주, 그날그날의 기록', tab: '기록' },
     { href: 'match.html', ic: '合', name: '궁합', desc: '두 사람의 일주 궁합', tab: '궁합' },
     { href: 'ilju.html', ic: '柱', name: '일주 사전', desc: '육십갑자 60가지 일주 풀이', tab: '일주' },
     { href: 'guide.html', ic: '學', name: '명리 기초', desc: '오행·십신·합충·용어 사전' },
@@ -62,7 +63,7 @@
     var sheet = el('div', 'sheet'); sheet.id = 'sheet';
     sheet.innerHTML = '<div class="sheet-panel" role="dialog" aria-label="전체 메뉴"><div class="grab"></div><button type="button" class="close" id="sheetClose">닫기</button><h4>바로 보기</h4>' +
       '<a class="item' + on('index.html') + '" href="./"><span class="ic">家</span><span><b>홈</b><small>오늘의 일진과 빠른 사주 보기</small></span></a>' +
-      MENU.slice(0, 3).map(item).join('') + '<h4>읽을거리</h4>' + MENU.slice(3).map(item).join('') + '</div>';
+      MENU.slice(0, 4).map(item).join('') + '<h4>읽을거리</h4>' + MENU.slice(4).map(item).join('') + '</div>';
     function item(m) { return '<a class="item' + on(m.href) + '" href="' + m.href + '"><span class="ic">' + m.ic + '</span><span><b>' + m.name + '</b><small>' + m.desc + '</small></span></a>'; }
     document.body.appendChild(sheet);
 
