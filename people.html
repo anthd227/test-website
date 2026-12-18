@@ -123,7 +123,7 @@
   <div class="page-head">
     <div class="eyebrow">緣 · 사람과 기록</div>
     <h1>사람과 기록</h1>
-    <p class="lead">주변 사람들의 생년월일을 그룹으로 묶어 저장하면 만세력 달력에 생일이 뜹니다. 사람마다, 그룹마다 생일을 띄울지 숨길지 정할 수 있고, 그날그날의 일도 일기처럼 적어 둘 수 있습니다.</p>
+    <p class="lead">주변 사람들의 생년월일을 그룹으로 묶어 저장하면 만세력 달력에 생일이 표시됩니다. 사람별·그룹별로 생일 표시 여부를 정할 수 있고, 그날그날의 일도 일기처럼 기록할 수 있습니다.</p>
   </div>
 
   <div id="listView">
@@ -161,7 +161,7 @@
     <div id="groupsPane" class="hide">
       <div class="card solid">
         <h3>그룹</h3>
-        <p class="small">그룹마다 달력에 생일을 띄울지 정할 수 있습니다. 그룹을 지우면 그 안의 사람은 '그룹 없음'으로 옮겨집니다.</p>
+        <p class="small">그룹별로 달력에 생일 표시 여부를 정할 수 있습니다. 그룹을 삭제하면 그 안의 사람은 '그룹 없음'으로 옮겨집니다.</p>
         <div id="grpList" style="margin-top:6px"></div>
         <form class="grp-add" id="grpAdd" novalidate><input type="text" id="grpName" maxlength="20" placeholder="새 그룹 이름 (예: 회사, 동창)" aria-label="새 그룹 이름"><button class="btn sm" type="submit">그룹 추가</button></form>
       </div>
@@ -170,8 +170,8 @@
     <div id="backupPane" class="hide">
       <div class="card solid">
         <h3>백업</h3>
-        <p class="small"><a href="account.html" style="color:var(--c1);font-weight:700">로그인</a>하면 사람과 기록이 계정에 저장되어 휴대폰·컴퓨터 어디서든 이어서 볼 수 있습니다. 로그인하지 않으면 이 기기의 이 브라우저에만 남으니, 휴대폰을 바꿀 때는 파일로 내보낸 뒤 가져오세요.</p>
-        <p class="small">백업 파일에는 생년월일과 기록이 그대로 들어 있으니 다른 사람에게 보내지 않도록 주의해 주세요.</p>
+        <p class="small"><a href="account.html" style="color:var(--c1);font-weight:700">로그인</a>하면 사람과 기록이 계정에 저장되어 휴대폰·컴퓨터 어디서든 이어서 볼 수 있습니다. 로그인하지 않으면 이 기기의 이 브라우저에만 저장되니, 휴대폰을 바꿀 때는 파일로 내보낸 뒤 새 기기에서 가져오세요.</p>
+        <p class="small">백업 파일에는 생년월일과 기록이 그대로 들어 있으니 다른 사람에게 공유하지 않도록 주의해 주세요.</p>
         <div class="btns" style="margin-top:14px"><button class="btn sm" type="button" id="expBtn">파일로 내보내기</button><label class="btn sm">파일에서 가져오기<input type="file" id="impFile" accept=".json,application/json" class="hide"></label></div>
       </div>
     </div>
@@ -183,7 +183,7 @@
       </div>
       <input type="search" class="search" id="noteQ" placeholder="제목·내용으로 찾기" aria-label="기록 찾기">
       <div id="noteList"></div>
-      <p class="small muted" style="margin-top:14px">년·월·일 간지는 그날 정오를 기준으로 하며, 월은 절기(절입일)를 기준으로 바뀝니다.</p>
+      <p class="small muted" style="margin-top:14px">년·월·일 간지는 그날 정오 기준이며, 월은 절기(절입일)를 기준으로 바뀝니다.</p>
     </div>
   </div>
 
@@ -192,13 +192,13 @@
     <div class="card solid p-head" id="pHead"></div>
 
     <div class="card solid hide" id="editCard" style="margin-top:14px">
-      <h2 style="font-size:1.25rem">정보 고치기</h2>
+      <h2 style="font-size:1.25rem">정보 수정</h2>
       <div class="form" style="margin-bottom:16px">
         <label class="field"><span>그룹</span><select id="editGroup"></select></label>
         <label class="check"><input type="checkbox" id="editBday">달력에 생일 표시</label>
       </div>
       <div id="editForm"></div>
-      <div class="btns" style="margin-top:12px"><button class="btn sm" type="button" id="editCancel">취소</button><button class="btn sm bad" type="button" id="delPerson">이 사람 지우기</button></div>
+      <div class="btns" style="margin-top:12px"><button class="btn sm" type="button" id="editCancel">취소</button><button class="btn sm bad" type="button" id="delPerson">삭제</button></div>
     </div>
 
     <section class="block" style="padding-top:30px">
@@ -216,7 +216,7 @@
 (function () {
   var S = Saju, U = SajuSite, B = SajuBook;
   function $(id) { return document.getElementById(id); }
-  var RANGES = [['all', '전체'], ['month', '최근 한 달'], ['year', '올해'], ['next', '다가오는 일']];
+  var RANGES = [['all', '전체'], ['month', '최근 한 달'], ['year', '올해'], ['next', '예정된 일']];
   var state = { group: 'all', sort: 'name', tab: 'people', range: 'all', noteDesc: true, pRange: 'all', pDesc: false };
   try { var sv = JSON.parse(localStorage.getItem('book.view') || 'null'); if (sv) for (var k in sv) if (k in state) state[k] = sv[k]; } catch (e) {}
   function keep() { try { localStorage.setItem('book.view', JSON.stringify(state)); } catch (e) {} }
@@ -280,14 +280,14 @@
         '<div class="p-foot"><label class="sw"><input type="checkbox" data-bday="' + U.esc(p.id) + '"' + (p.bday !== false ? ' checked' : '') + '>생일 표시' + (p.bday !== false && !B.shown(p) ? ' <span class="muted">(그룹에서 숨김)</span>' : '') + '</label>' +
         '<div class="btns"><a class="btn sm" href="' + href + '">기록 ' + B.notesOf(p.id).length + '</a><a class="btn sm" href="saju.html?' + U.toQuery(p.birth) + '">사주풀이</a></div></div></div>';
     }).join('');
-    $('emptyPeople').textContent = list.length ? '' : B.people().length ? '이 그룹에는 아직 사람이 없습니다.' : '아직 저장한 사람이 없습니다. "+ 사람 추가"로 가족과 친구의 생년월일을 넣어 보세요.';
+    $('emptyPeople').textContent = list.length ? '' : B.people().length ? '이 그룹에는 아직 사람이 없습니다.' : '아직 저장한 사람이 없습니다. "+ 사람 추가"로 가족과 친구의 생년월일을 입력해 보세요.';
   }
   function drawGroups() {
     var all = B.people();
     $('grpList').innerHTML = B.groups().map(function (g) {
       var n = all.filter(function (p) { return p.group === g.id; }).length;
       return '<div class="grp-row"><b>' + U.esc(g.name) + '<small>' + n + '명</small></b><label class="sw"><input type="checkbox" data-gshow="' + U.esc(g.id) + '"' + (g.hidden ? '' : ' checked') + '>생일 표시</label>' +
-        '<button class="btn sm" type="button" data-gren="' + U.esc(g.id) + '">이름 바꾸기</button><button class="btn sm bad" type="button" data-gdel="' + U.esc(g.id) + '">지우기</button></div>';
+        '<button class="btn sm" type="button" data-gren="' + U.esc(g.id) + '">이름 변경</button><button class="btn sm bad" type="button" data-gdel="' + U.esc(g.id) + '">삭제</button></div>';
     }).join('') || '<p class="small muted">그룹이 없습니다.</p>';
   }
   function drawCounts() { $('cntP').textContent = B.people().length || ''; $('cntN').textContent = B.notes().length || ''; $('cntG').textContent = B.groups().length || ''; }
@@ -316,7 +316,7 @@
       if (nm && nm.trim()) { B.updateGroup(g.id, { name: nm.trim().slice(0, 20) }); drawList(); }
     } else if (b.hasAttribute('data-gdel')) {
       g = B.group(b.getAttribute('data-gdel')); if (!g) return;
-      if (confirm("'" + g.name + "' 그룹을 지울까요? 그 안의 사람은 지워지지 않고 '그룹 없음'으로 옮겨집니다.")) { B.removeGroup(g.id); if (state.group === g.id) state.group = 'all'; keep(); drawList(); }
+      if (confirm("'" + g.name + "' 그룹을 삭제할까요? 그 안의 사람은 삭제되지 않고 '그룹 없음'으로 옮겨집니다.")) { B.removeGroup(g.id); if (state.group === g.id) state.group = 'all'; keep(); drawList(); }
     }
   });
   $('grpAdd').addEventListener('submit', function (ev) {
@@ -338,7 +338,7 @@
   af.form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var v = af.get(); if (!v) return;
-    if (!v.name) { af.showError('이름을 적어 주세요.'); af.form.querySelector('[data-k="name"]').focus(); return; }
+    if (!v.name) { af.showError('이름을 입력해 주세요.'); af.form.querySelector('[data-k="name"]').focus(); return; }
     var r = S.calc(v); if (r.error) { af.showError(r.error); return; }
     B.savePerson({ name: v.name, group: $('addGroup').value, bday: $('addBday').checked, birth: v });
     af.form.reset(); af.set({ unknownTime: true }); $('addBday').checked = true;
@@ -355,7 +355,7 @@
       var c = B.importText(String(rd.result));
       input.value = '';
       if (!c) { alert('명리서재 백업 파일이 아니거나 내용을 읽지 못했습니다.'); return; }
-      alert('가져왔습니다. 사람 ' + c.people + '명, 기록 ' + c.notes + '건, 그룹 ' + c.groups + '개');
+      alert('가져오기를 완료했습니다. 사람 ' + c.people + '명, 기록 ' + c.notes + '건, 그룹 ' + c.groups + '개');
       drawList(); drawNotes();
     };
     rd.readAsText(f);
@@ -384,7 +384,7 @@
     var list = B.notes().filter(function (n) {
       return inRange(n, state.range) && (!qq || (n.title + '\n' + n.body).toLowerCase().indexOf(qq) >= 0);
     });
-    $('noteList').innerHTML = B.noteTable(sortNotes(list, state.noteDesc), { people: true, empty: B.notes().length ? '조건에 맞는 기록이 없습니다.' : '아직 기록이 없습니다. "+ 기록 쓰기"나 홈의 달력에서 날짜를 눌러 적어 보세요.' });
+    $('noteList').innerHTML = B.noteTable(sortNotes(list, state.noteDesc), { people: true, empty: B.notes().length ? '조건에 맞는 기록이 없습니다.' : '아직 기록이 없습니다. "+ 기록 쓰기"를 누르거나 홈의 달력에서 날짜를 눌러 기록해 보세요.' });
     U.labelTables();
   }
   $('rangeChips').addEventListener('click', function (ev) { var b = ev.target.closest('[data-r]'); if (!b) return; state.range = b.getAttribute('data-r'); keep(); drawNotes(); });
@@ -418,7 +418,7 @@
       '<dl class="kv"><dt>생년월일</dt><dd>' + B.birthText(me.birth) + '</dd>' +
       (r ? '<dt>일주</dt><dd>' + S.gzK(r.pillars[2]) + '(' + S.gzH(r.pillars[2]) + ') · ' + S.ANIMAL[r.pillars[0].b] + '띠</dd>' : '') +
       (nx ? '<dt>다음 생일</dt><dd>' + nx.date.y + '년 ' + nx.date.m + '월 ' + nx.date.d + '일 · ' + ddayText(nx.days) + ' · 만 ' + nx.age + '세</dd>' : '') + '</dl>' +
-      '<div class="btns"><a class="btn sm main" href="saju.html?' + U.toQuery(me.birth) + '">사주풀이 보기</a><button class="btn sm" type="button" id="editBtn">정보 고치기</button></div>';
+      '<div class="btns"><a class="btn sm main" href="saju.html?' + U.toQuery(me.birth) + '">사주풀이 보기</a><button class="btn sm" type="button" id="editBtn">정보 수정</button></div>';
     $('editBtn').addEventListener('click', function () {
       $('editCard').classList.remove('hide');
       groupOptions($('editGroup'), me.group); $('editBday').checked = me.bday !== false;
@@ -429,7 +429,7 @@
     rangeChips($('pRange'), state.pRange);
     $('pSort').textContent = state.pDesc ? '최근 날짜부터' : '오래된 날짜부터';
     var list = B.notesOf(me.id).filter(function (n) { return inRange(n, state.pRange); });
-    $('pNotes').innerHTML = B.noteTable(sortNotes(list, state.pDesc), { empty: B.notesOf(me.id).length ? '이 기간에는 기록이 없습니다.' : U.josa(me.name, '과', '와') + ' 함께한 일, ' + me.name + '의 시험·기념일 같은 날을 적어 두세요.' });
+    $('pNotes').innerHTML = B.noteTable(sortNotes(list, state.pDesc), { empty: B.notesOf(me.id).length ? '이 기간에는 기록이 없습니다.' : U.josa(me.name, '과', '와') + ' 함께한 일, ' + me.name + '의 시험·기념일 같은 날을 기록해 두세요.' });
     U.labelTables();
   }
   function startPerson() {
@@ -438,11 +438,11 @@
     document.querySelector('.page-head .lead').textContent = me.name + '의 사주와, 함께 적어 둔 기록을 날짜별 간지와 함께 모아 봅니다.';
     document.title = me.name + ' · 사람과 기록 · 명리서재';
     calcNext(); drawHead(); drawPNotes();
-    ef = U.birthForm($('editForm'), { requireGender: false, namePlaceholder: '이름', submit: '고친 내용 저장' });
+    ef = U.birthForm($('editForm'), { requireGender: false, namePlaceholder: '이름', submit: '수정 내용 저장' });
     ef.form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var v = ef.get(); if (!v) return;
-      if (!v.name) { ef.showError('이름을 적어 주세요.'); return; }
+      if (!v.name) { ef.showError('이름을 입력해 주세요.'); return; }
       var r = S.calc(v); if (r.error) { ef.showError(r.error); return; }
       me.name = v.name; me.birth = v; me.group = $('editGroup').value; me.bday = $('editBday').checked;
       B.savePerson(me); $('editCard').classList.add('hide');
@@ -455,7 +455,7 @@
   }
   $('editCancel').addEventListener('click', function () { $('editCard').classList.add('hide'); });
   $('delPerson').addEventListener('click', function () {
-    if (!confirm(me.name + '을(를) 지울까요? 적어 둔 기록은 남고, 기록에서 이 사람 표시만 빠집니다.')) return;
+    if (!confirm(U.josa(me.name, '을', '를') + ' 삭제할까요? 작성한 기록은 그대로 남고, 기록에서 이 사람 표시만 빠집니다.')) return;
     B.removePerson(me.id); location.href = 'people.html';
   });
   $('pRange').addEventListener('click', function (ev) { var b = ev.target.closest('[data-r]'); if (!b) return; state.pRange = b.getAttribute('data-r'); keep(); drawPNotes(); });
@@ -480,7 +480,7 @@
   if (me) startPerson();
   else {
     drawList(); setTab(pid ? 'people' : state.tab);
-    if (pid) $('emptyPeople').textContent = '찾는 사람이 없습니다. 지워졌거나 다른 기기에서 저장한 사람일 수 있습니다.';
+    if (pid) $('emptyPeople').textContent = '찾는 사람이 없습니다. 삭제되었거나 다른 기기에서 저장한 사람일 수 있습니다.';
   }
 })();
 </script>
