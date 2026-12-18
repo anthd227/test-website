@@ -26,42 +26,93 @@
 <script src="assets/cloud.js"></script>
 <script src="assets/book.js"></script>
 <style>
-  .tabs { max-width: 300px; margin-bottom: 20px; }
-  .bar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { max-width: 520px; margin-bottom: 22px; }
+  .tabs span small { margin-left: 4px; font-size: .74rem; opacity: .7; }
+  .bar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
   .bar2 h2 { margin: 0; }
   .bar2 .btns { flex: none; }
-  .soon { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-  .soon a { flex: none; min-width: 112px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); font-size: .82rem; color: var(--sub); line-height: 1.5; }
-  .soon a b { display: block; color: var(--ink); font-size: .95rem; }
-  .soon a em { font-style: normal; font-weight: 800; color: var(--c1); }
-  .soon a.d0 { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 10%, var(--bg2)); }
-  .person { display: grid; gap: 12px; align-content: start; }
-  .person .ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .person .ph a b { font-size: 1.1rem; }
-  .person .ph a:hover b { color: var(--c1); }
-  .person .ph .dd { margin-left: auto; font-size: .82rem; font-weight: 700; color: var(--sub); }
-  .person .ph .dd.near { color: var(--c1); }
+
+  /* 이름 첫 글자 동그라미 (일간 오행 색) */
+  .av { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 1.15rem;
+    color: var(--el, var(--sub)); background: color-mix(in srgb, var(--el, var(--sub)) 16%, var(--bg2)); border: 1px solid color-mix(in srgb, var(--el, var(--sub)) 45%, transparent); }
+  .av.lg { width: 68px; height: 68px; font-size: 1.7rem; }
+
+  /* 다가오는 생일 */
+  .soon { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+  .soon a { flex: none; width: 132px; display: grid; gap: 2px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); font-size: .78rem; color: var(--sub);
+    line-height: 1.45; scroll-snap-align: start; transition: border-color .15s, transform .15s; }
+  .soon a:hover { border-color: var(--c1); transform: translateY(-2px); }
+  .soon a em { font-style: normal; font-family: var(--serif); font-weight: 900; font-size: 1.45rem; line-height: 1.15; color: var(--ink); }
+  .soon a b { color: var(--ink); font-size: .95rem; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .soon a.near em { color: var(--c1); }
+  .soon a.d0 { border-color: transparent; background: var(--c1); color: rgba(255,255,255,.85); }
+  .soon a.d0 em, .soon a.d0 b { color: #fff; }
+
+  /* 사람 카드 */
+  .person { display: grid; gap: 14px; align-content: start; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+  .person:hover { border-color: color-mix(in srgb, var(--c1) 45%, var(--line)); box-shadow: var(--shadow); }
+  .person .ph { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .person .ph .nm { display: grid; min-width: 0; line-height: 1.35; }
+  .person .ph .nm b { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person .ph a:hover .nm b, .person .ph .nm a:hover b { color: var(--c1); }
+  .person .ph .nm small { font-size: .78rem; color: var(--sub); }
+  .dd { margin-left: auto; flex: none; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: var(--sub); background: var(--glass2); border: 1px solid var(--line); white-space: nowrap; }
+  .dd.near { color: var(--c1); border-color: color-mix(in srgb, var(--c1) 45%, transparent); background: color-mix(in srgb, var(--c1) 10%, transparent); }
+  .dd.d0 { color: #fff; background: var(--c1); border-color: transparent; }
   .pp4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
-  .pp4 div { padding: 6px 0 5px; border-radius: 10px; background: var(--glass2); border: 1px solid var(--line); }
-  .pp4 small { display: block; font-size: .68rem; color: var(--sub); }
+  .pp4 div { padding: 7px 0 6px; border-radius: 12px; background: var(--glass2); border: 1px solid var(--line); }
+  .pp4 small { display: block; font-size: .66rem; color: var(--sub); font-weight: 600; }
   .pp4 .mini-gz { font-size: 1.2rem; }
   .pp4 .none { font-family: var(--serif); font-weight: 900; color: var(--sub); opacity: .5; }
-  .person .btns .btn { flex: 1; white-space: nowrap; }
-  .grp-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .p-meta { font-size: .84rem; color: var(--sub); }
+  .p-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+  .p-foot .btns { margin-left: auto; gap: 6px; }
+  .p-foot .btn { padding: 6px 12px; font-size: .82rem; }
+
+  /* 켜고 끄는 단추 */
+  .sw { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--sub); cursor: pointer; }
+  .sw input { appearance: none; -webkit-appearance: none; position: relative; width: 34px; height: 20px; flex: none; margin: 0; border-radius: 99px; cursor: pointer;
+    background: var(--glass2); border: 1px solid var(--line); transition: background .15s, border-color .15s; }
+  .sw input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--sub); transition: transform .15s, background .15s; }
+  .sw input:checked { background: var(--c1); border-color: transparent; }
+  .sw input:checked::before { transform: translateX(14px); background: #fff; }
+  .sw input:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+
+  /* 그룹 */
+  .grp-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .grp-row:last-child { border-bottom: 0; }
   .grp-row b { flex: 1; min-width: 90px; }
-  .grp-row b small { color: var(--sub); font-weight: 500; margin-left: 4px; }
-  .grp-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
-  .p-head { display: grid; gap: 16px; }
-  .p-head .who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .p-head .who h2 { margin: 0; }
+  .grp-row b small { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; background: var(--glass2); border: 1px solid var(--line); color: var(--sub); font-weight: 600; font-size: .74rem; }
+  .grp-row .btn { padding: 6px 12px; font-size: .82rem; }
+  .grp-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 14px; }
+
+  /* 사람 한 명 */
+  .p-head { display: grid; gap: 20px; padding: 26px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .p-head::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 96px; pointer-events: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--el, var(--c1)) 20%, transparent), transparent 70%); }
+  .p-head .who { position: relative; display: flex; align-items: center; gap: 16px; }
+  .p-head .who h2 { margin: 0 0 4px; }
   .p-head .pp4 .mini-gz { font-size: 1.7rem; }
-  .p-head .pp4 div { padding: 10px 0 8px; }
-  .search { margin-bottom: 12px; }
+  .p-head .pp4 div { padding: 12px 0 10px; border-radius: 14px; }
+  .p-head .kv { padding: 16px 18px; border-radius: 14px; background: var(--glass2); border: 1px solid var(--line); }
+
+  /* 기록 표 */
+  #noteList .note-tbl tr:not(:first-child):hover td, #pNotes .note-tbl tr:not(:first-child):hover td { background: var(--glass); }
+  .note-tbl tr.today td { background: color-mix(in srgb, var(--c1) 7%, transparent); }
+  .search { margin-bottom: 14px; padding-left: 40px !important;
+    background: var(--glass2) no-repeat 14px 50% / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39a8c' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+  .empty-box { padding: 34px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 18px; }
+  .empty-box:empty { display: none; }
+
   @media (max-width: 620px) {
     .bar2 .btns { width: 100%; }
     .bar2 .btns .btn { flex: 1; }
+    .person { padding: 16px; }
+    .p-head { padding: 20px; }
     .p-head .pp4 .mini-gz { font-size: 1.45rem; }
+    .av.lg { width: 56px; height: 56px; font-size: 1.4rem; }
+    .p-foot .btns { margin-left: 0; width: 100%; }
+    .p-foot .btns .btn { flex: 1; }
   }
 </style>
 </head>
@@ -77,13 +128,15 @@
 
   <div id="listView">
     <div class="seg tabs" role="radiogroup" aria-label="보기">
-      <label><input type="radio" name="tab" value="people" checked><span>사람</span></label>
-      <label><input type="radio" name="tab" value="notes"><span>기록</span></label>
+      <label><input type="radio" name="tab" value="people" checked><span>사람<small id="cntP"></small></span></label>
+      <label><input type="radio" name="tab" value="notes"><span>기록<small id="cntN"></small></span></label>
+      <label><input type="radio" name="tab" value="groups"><span>그룹<small id="cntG"></small></span></label>
+      <label><input type="radio" name="tab" value="backup"><span>백업</span></label>
     </div>
 
     <div id="peoplePane">
       <section id="soonBox" class="hide" style="margin-bottom:22px">
-        <div class="label" style="margin-bottom:8px">다가오는 생일 (60일 안)</div>
+        <div class="label" style="margin-bottom:10px">다가오는 생일 <span class="muted">· 60일 안</span></div>
         <div class="soon" id="soon"></div>
       </section>
 
@@ -102,25 +155,25 @@
       </div>
 
       <div class="grid g2" id="peopleList"></div>
-      <p class="muted" id="emptyPeople"></p>
+      <p class="muted small empty-box" id="emptyPeople"></p>
+    </div>
 
-      <section class="block" style="padding-top:34px">
-        <div class="card">
-          <h3>그룹</h3>
-          <p class="small">그룹마다 달력에 생일을 띄울지 정할 수 있습니다. 그룹을 지우면 그 안의 사람은 '그룹 없음'으로 옮겨집니다.</p>
-          <div id="grpList" style="margin-top:6px"></div>
-          <form class="grp-add" id="grpAdd" novalidate><input type="text" id="grpName" maxlength="20" placeholder="새 그룹 이름 (예: 회사, 동창)" aria-label="새 그룹 이름"><button class="btn sm" type="submit">그룹 추가</button></form>
-        </div>
-      </section>
+    <div id="groupsPane" class="hide">
+      <div class="card solid">
+        <h3>그룹</h3>
+        <p class="small">그룹마다 달력에 생일을 띄울지 정할 수 있습니다. 그룹을 지우면 그 안의 사람은 '그룹 없음'으로 옮겨집니다.</p>
+        <div id="grpList" style="margin-top:6px"></div>
+        <form class="grp-add" id="grpAdd" novalidate><input type="text" id="grpName" maxlength="20" placeholder="새 그룹 이름 (예: 회사, 동창)" aria-label="새 그룹 이름"><button class="btn sm" type="submit">그룹 추가</button></form>
+      </div>
+    </div>
 
-      <section class="block" style="padding-top:14px">
-        <div class="card">
-          <h3>백업</h3>
-          <p class="small"><a href="account.html" style="color:var(--c1);font-weight:700">로그인</a>하면 사람과 기록이 계정에 저장되어 휴대폰·컴퓨터 어디서든 이어서 볼 수 있습니다. 로그인하지 않으면 이 기기의 이 브라우저에만 남으니, 휴대폰을 바꿀 때는 파일로 내보낸 뒤 가져오세요.</p>
-          <p class="small">백업 파일에는 생년월일과 기록이 그대로 들어 있으니 다른 사람에게 보내지 않도록 주의해 주세요.</p>
-          <div class="btns" style="margin-top:14px"><button class="btn sm" type="button" id="expBtn">파일로 내보내기</button><label class="btn sm">파일에서 가져오기<input type="file" id="impFile" accept=".json,application/json" class="hide"></label></div>
-        </div>
-      </section>
+    <div id="backupPane" class="hide">
+      <div class="card solid">
+        <h3>백업</h3>
+        <p class="small"><a href="account.html" style="color:var(--c1);font-weight:700">로그인</a>하면 사람과 기록이 계정에 저장되어 휴대폰·컴퓨터 어디서든 이어서 볼 수 있습니다. 로그인하지 않으면 이 기기의 이 브라우저에만 남으니, 휴대폰을 바꿀 때는 파일로 내보낸 뒤 가져오세요.</p>
+        <p class="small">백업 파일에는 생년월일과 기록이 그대로 들어 있으니 다른 사람에게 보내지 않도록 주의해 주세요.</p>
+        <div class="btns" style="margin-top:14px"><button class="btn sm" type="button" id="expBtn">파일로 내보내기</button><label class="btn sm">파일에서 가져오기<input type="file" id="impFile" accept=".json,application/json" class="hide"></label></div>
+      </div>
     </div>
 
     <div id="notesPane" class="hide">
@@ -182,6 +235,10 @@
     }).join('') + '</div>';
   }
   function ddayText(d) { return d === 0 ? '오늘 생일' : 'D-' + d; }
+  function ddCls(d) { return d === 0 ? ' d0' : d <= 7 ? ' near' : ''; }
+  function avatar(p, r, lg) {
+    return '<span class="av' + (lg ? ' lg' : '') + (r ? ' el-' + S.stemEl(r.pillars[2].s) : '') + '" aria-hidden="true">' + U.esc(Array.from(p.name || '?')[0]) + '</span>';
+  }
   // 사람별 다음 생일 (1년 안)
   var nextMap = {};
   function calcNext() {
@@ -194,8 +251,8 @@
     var list = B.upcoming(60).slice(0, 20);
     $('soonBox').classList.toggle('hide', !list.length);
     $('soon').innerHTML = list.map(function (u) {
-      return '<a class="' + (u.days === 0 ? 'd0' : '') + '" href="people.html?id=' + encodeURIComponent(u.person.id) + '"><b>' + U.esc(u.person.name) + '</b><em>' + ddayText(u.days) + '</em> · ' + u.date.m + '/' + u.date.d +
-        (u.person.birth.calendar === 'lunar' ? ' (음력)' : '') + '<br>만 ' + u.age + '세</a>';
+      return '<a class="' + ddCls(u.days).trim() + '" href="people.html?id=' + encodeURIComponent(u.person.id) + '"><em>' + (u.days === 0 ? '오늘' : 'D-' + u.days) + '</em><b>' + U.esc(u.person.name) + '</b><span>' + u.date.m + '/' + u.date.d +
+        (u.person.birth.calendar === 'lunar' ? ' (음력)' : '') + ' · 만 ' + u.age + '세</span></a>';
     }).join('');
   }
   function drawChips() {
@@ -216,11 +273,12 @@
     else list.sort(function (a, b) { return (nextMap[a.id] ? nextMap[a.id].days : 999) - (nextMap[b.id] ? nextMap[b.id].days : 999) || B.byName(a, b); });
     $('peopleList').innerHTML = list.map(function (p) {
       var r = chart(p), nx = nextMap[p.id], gname = groupName(p.group);
-      return '<div class="card person"><div class="ph"><a href="people.html?id=' + encodeURIComponent(p.id) + '"><b>' + U.esc(p.name) + '</b></a>' + (gname ? '<span class="tag">' + U.esc(gname) + '</span>' : '') +
-        (nx ? '<span class="dd' + (nx.days <= 7 ? ' near' : '') + '">' + ddayText(nx.days) + '</span>' : '') + '</div>' +
-        pp4(r) + '<div class="small muted">' + B.birthText(p.birth) + (r ? ' · ' + S.gzK(r.pillars[2]) + '일주' : '') + '</div>' +
-        '<label class="check small"><input type="checkbox" data-bday="' + U.esc(p.id) + '"' + (p.bday !== false ? ' checked' : '') + '>달력에 생일 표시' + (p.bday !== false && !B.shown(p) ? ' <span class="muted">(그룹에서 숨김)</span>' : '') + '</label>' +
-        '<div class="btns"><a class="btn sm" href="people.html?id=' + encodeURIComponent(p.id) + '">기록 ' + B.notesOf(p.id).length + '</a><a class="btn sm" href="saju.html?' + U.toQuery(p.birth) + '">사주풀이</a></div></div>';
+      var href = 'people.html?id=' + encodeURIComponent(p.id);
+      return '<div class="card solid person"><div class="ph"><a href="' + href + '">' + avatar(p, r) + '</a><div class="nm"><a href="' + href + '"><b>' + U.esc(p.name) + '</b></a><small>' + (gname ? U.esc(gname) : '그룹 없음') + (r ? ' · ' + S.gzK(r.pillars[2]) + '일주' : '') + '</small></div>' +
+        (nx ? '<span class="dd' + ddCls(nx.days) + '">' + ddayText(nx.days) + '</span>' : '') + '</div>' +
+        pp4(r) + '<div class="p-meta">' + B.birthText(p.birth) + '</div>' +
+        '<div class="p-foot"><label class="sw"><input type="checkbox" data-bday="' + U.esc(p.id) + '"' + (p.bday !== false ? ' checked' : '') + '>생일 표시' + (p.bday !== false && !B.shown(p) ? ' <span class="muted">(그룹에서 숨김)</span>' : '') + '</label>' +
+        '<div class="btns"><a class="btn sm" href="' + href + '">기록 ' + B.notesOf(p.id).length + '</a><a class="btn sm" href="saju.html?' + U.toQuery(p.birth) + '">사주풀이</a></div></div></div>';
     }).join('');
     $('emptyPeople').textContent = list.length ? '' : B.people().length ? '이 그룹에는 아직 사람이 없습니다.' : '아직 저장한 사람이 없습니다. "+ 사람 추가"로 가족과 친구의 생년월일을 넣어 보세요.';
   }
@@ -228,11 +286,12 @@
     var all = B.people();
     $('grpList').innerHTML = B.groups().map(function (g) {
       var n = all.filter(function (p) { return p.group === g.id; }).length;
-      return '<div class="grp-row"><b>' + U.esc(g.name) + '<small>' + n + '명</small></b><label class="check small"><input type="checkbox" data-gshow="' + U.esc(g.id) + '"' + (g.hidden ? '' : ' checked') + '>달력에 생일 표시</label>' +
+      return '<div class="grp-row"><b>' + U.esc(g.name) + '<small>' + n + '명</small></b><label class="sw"><input type="checkbox" data-gshow="' + U.esc(g.id) + '"' + (g.hidden ? '' : ' checked') + '>생일 표시</label>' +
         '<button class="btn sm" type="button" data-gren="' + U.esc(g.id) + '">이름 바꾸기</button><button class="btn sm bad" type="button" data-gdel="' + U.esc(g.id) + '">지우기</button></div>';
     }).join('') || '<p class="small muted">그룹이 없습니다.</p>';
   }
-  function drawList() { calcNext(); drawSoon(); drawChips(); drawPeople(); drawGroups(); groupOptions($('addGroup'), state.group !== 'all' ? state.group : ''); }
+  function drawCounts() { $('cntP').textContent = B.people().length || ''; $('cntN').textContent = B.notes().length || ''; $('cntG').textContent = B.groups().length || ''; }
+  function drawList() { drawCounts(); calcNext(); drawSoon(); drawChips(); drawPeople(); drawGroups(); groupOptions($('addGroup'), state.group !== 'all' ? state.group : ''); }
 
   $('grpChips').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-g]'); if (!b) return;
@@ -318,6 +377,7 @@
     box.innerHTML = RANGES.map(function (r) { return '<button type="button" class="chip' + (cur === r[0] ? ' on' : '') + '" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('');
   }
   function drawNotes() {
+    drawCounts();
     rangeChips($('rangeChips'), state.range);
     $('noteSort').textContent = state.noteDesc ? '최근 날짜부터' : '오래된 날짜부터';
     var qq = $('noteQ').value.trim().toLowerCase();
@@ -338,8 +398,8 @@
 
   function setTab(t) {
     state.tab = t; keep();
-    $('peoplePane').classList.toggle('hide', t !== 'people');
-    $('notesPane').classList.toggle('hide', t !== 'notes');
+    if (['people', 'notes', 'groups', 'backup'].indexOf(t) < 0) t = state.tab = 'people';
+    ['people', 'notes', 'groups', 'backup'].forEach(function (k) { $(k + 'Pane').classList.toggle('hide', t !== k); });
     document.querySelector('input[name="tab"][value="' + t + '"]').checked = true;
     if (t === 'notes') drawNotes();
   }
@@ -352,8 +412,9 @@
 
   function drawHead() {
     var r = chart(me), nx = nextMap[me.id], gname = groupName(me.group);
-    $('pHead').innerHTML = '<div class="who"><h2>' + U.esc(me.name) + '</h2>' + (gname ? '<span class="tag">' + U.esc(gname) + '</span>' : '') +
-      (me.bday === false || !B.shown(me) ? '<span class="tag">달력 생일 숨김</span>' : '') + '</div>' + pp4(r) +
+    $('pHead').className = 'card solid p-head' + (r ? ' el-' + S.stemEl(r.pillars[2].s) : '');
+    $('pHead').innerHTML = '<div class="who">' + avatar(me, r, true) + '<div><h2>' + U.esc(me.name) + '</h2>' + (gname ? '<span class="tag">' + U.esc(gname) + '</span>' : '') +
+      (me.bday === false || !B.shown(me) ? '<span class="tag">달력 생일 숨김</span>' : '') + (nx ? '<span class="tag' + (nx.days <= 7 ? ' hot' : '') + '">' + ddayText(nx.days) + '</span>' : '') + '</div></div>' + pp4(r) +
       '<dl class="kv"><dt>생년월일</dt><dd>' + B.birthText(me.birth) + '</dd>' +
       (r ? '<dt>일주</dt><dd>' + S.gzK(r.pillars[2]) + '(' + S.gzH(r.pillars[2]) + ') · ' + S.ANIMAL[r.pillars[0].b] + '띠</dd>' : '') +
       (nx ? '<dt>다음 생일</dt><dd>' + nx.date.y + '년 ' + nx.date.m + '월 ' + nx.date.d + '일 · ' + ddayText(nx.days) + ' · 만 ' + nx.age + '세</dd>' : '') + '</dl>' +
